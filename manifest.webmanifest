@@ -1,0 +1,61 @@
+{
+  "id": "./Mausam-2.html",
+  "name": "MAUSAM – Weather Intelligence",
+  "short_name": "MAUSAM",
+  "description": "Live local weather, weather maps, safety signals and farm planning in one app.",
+  "lang": "en-IN",
+  "start_url": "./Mausam-2.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3e9",
+  "theme_color": "#102c26",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/mausam-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/mausam-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/mausam-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live weather map",
+      "short_name": "Live map",
+      "description": "Open MAUSAM's live weather map.",
+      "url": "./Mausam-2.html#radar",
+      "icons": [
+        {
+          "src": "./icons/mausam-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Farm guidance",
+      "short_name": "Farm",
+      "description": "Open weather-aware farm guidance.",
+      "url": "./Mausam-2.html#agriculture",
+      "icons": [
+        {
+          "src": "./icons/mausam-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d3028">
+  <meta name="description" content="MAUSAM brings local forecasts, recent radar, weather alerts and farm planning into one clear workspace.">
+  <title>MAUSAM | Weather that works with your day</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/mausam-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/mausam-icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #0d3028; --forest-raised: #164438; --forest-light: #225b4b;
+      --paper: #f7f6ee; --surface: #fffef9; --ink: #163a30; --muted: #567066;
+      --line: #d7ddd0; --lime: #dff09e; --headline: Fraunces, Georgia, serif;
+      --body: Manrope, system-ui, sans-serif; --mono: "DM Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.6 var(--body); }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #bb642e; outline-offset: 4px; }
+    .on-dark :focus-visible { outline-color: var(--lime); }
+    .shell { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+    .skip-link { position: fixed; z-index: 20; top: .7rem; left: .7rem; padding: .6rem 1rem; transform: translateY(-170%); background: var(--paper); color: var(--ink); font-weight: 800; }
+    .skip-link:focus { transform: none; }
+    .eyebrow { margin: 0 0 .7rem; color: #4b6e5e; font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .on-dark .eyebrow { color: var(--lime); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--headline); font-weight: 500; letter-spacing: -.045em; }
+    h1 { max-width: 10ch; margin-bottom: 1.25rem; font-size: clamp(3.35rem, 6vw, 6.25rem); line-height: .95; }
+    h1 em { color: var(--lime); font-style: normal; }
+    h2 { margin-bottom: .9rem; font-size: clamp(2.25rem, 4vw, 4.15rem); line-height: 1.02; }
+    h3 { margin-bottom: .35rem; font-size: 1.45rem; line-height: 1.1; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .7rem 1.1rem; border: 1px solid transparent; border-radius: .65rem; background: var(--lime); color: var(--ink); font-size: .9rem; font-weight: 800; text-align: center; text-decoration: none; transition: transform .18s ease, background .18s ease; }
+    .button:hover { background: #ebf8b9; transform: translateY(-2px); }
+    .button-secondary { border-color: #ffffff4d; background: #ffffff16; color: var(--paper); }
+    .button-secondary:hover { background: #ffffff24; }
+    .text-link { display: inline-flex; min-height: 36px; align-items: center; color: inherit; font-size: .875rem; font-weight: 800; text-underline-offset: .28em; }
+    .text-link:hover { text-decoration-thickness: 2px; }
+
+    .site-header { position: relative; z-index: 5; background: var(--forest); color: var(--paper); }
+    .topbar { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #ffffff2c; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; color: inherit; font-size: 1.05rem; font-weight: 800; letter-spacing: .16em; text-decoration: none; }
+    .brand img { display: block; width: 34px; height: 34px; }
+    .topbar nav { display: flex; align-items: center; gap: clamp(.8rem, 2.8vw, 2rem); }
+    .topbar nav a { color: #d6e4d9; font-size: .875rem; font-weight: 700; text-decoration: none; }
+    .topbar nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: .35em; }
+    .topbar .sign-in { display: inline-flex; align-items: center; min-height: 42px; padding: .45rem .85rem; border: 1px solid #ffffff52; border-radius: .55rem; color: var(--paper); }
+
+    .hero { overflow: hidden; padding: clamp(2.7rem, 6vw, 5.6rem) 0 clamp(3.5rem, 7vw, 6.5rem); background: var(--forest); color: var(--paper); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, .87fr) minmax(480px, 1.13fr); align-items: center; gap: clamp(2rem, 5vw, 5.75rem); }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero-copy > p:not(.eyebrow) { max-width: 47ch; margin-bottom: 1.65rem; color: #c8d9cc; font-size: clamp(1rem, 1.45vw, 1.14rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+    .trust-row li { display: flex; align-items: center; min-height: 32px; padding: .32rem .65rem; border: 1px solid #ffffff2b; border-radius: 999px; color: #d7e4d9; font-size: .75rem; font-weight: 700; }
+    .trust-row li::before { width: .45rem; height: .45rem; margin-right: .45rem; border-radius: 999px; background: var(--lime); content: ""; }
+
+    .dashboard-preview { position: relative; min-width: 0; padding: clamp(.8rem, 2vw, 1.25rem); border: 1px solid #ffffff34; border-radius: 1.1rem; background: linear-gradient(145deg, #245c4d, #183f34); box-shadow: 0 2rem 4rem #061d1738; }
+    .dashboard-preview::before { position: absolute; z-index: 0; top: -16%; right: -10%; width: 50%; aspect-ratio: 1; border-radius: 50%; background: #dff09e22; filter: blur(4px); content: ""; }
+    .preview-top, .preview-grid { position: relative; z-index: 1; }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .25rem .3rem 1rem; }
+    .preview-top > div { min-width: 0; }
+    .preview-top strong, .preview-top small { display: block; }
+    .preview-top strong { font-size: .875rem; }
+    .preview-top small { overflow: hidden; color: #cae0d3; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-label { display: inline-flex; align-items: center; gap: .4rem; color: #dceda7; font: 500 .65rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .preview-label::before { width: .42rem; height: .42rem; border-radius: 50%; background: #dceda7; box-shadow: 0 0 0 4px #dceda728; content: ""; }
+    .preview-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: .75rem; }
+    .preview-card { min-width: 0; border: 1px solid #ffffff2b; border-radius: .8rem; background: #0d302899; }
+    .now-card { min-height: 226px; padding: 1.15rem; background: linear-gradient(140deg, #4f9ca0, #1c584b 62%); }
+    .now-card .place { display: block; color: #eaffed; font-size: .82rem; font-weight: 800; }
+    .now-card .condition { display: block; margin-top: .2rem; color: #eaffedc7; font-size: .72rem; }
+    .temperature-row { display: flex; align-items: end; gap: .75rem; margin-top: .85rem; }
+    .temperature { font: 500 clamp(4rem, 7vw, 5.65rem)/.83 var(--headline); letter-spacing: -.095em; }
+    .feels { margin-bottom: .2rem; color: #eaffed; font-size: .7rem; }
+    .weather-icon { margin-left: auto; font-size: 3.25rem; line-height: 1; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin-top: 1.25rem; padding-top: .75rem; border-top: 1px solid #ffffff3d; }
+    .mini-stats span, .mini-stats strong { display: block; }
+    .mini-stats span { color: #eaffedb8; font-size: .62rem; }
+    .mini-stats strong { margin-top: .12rem; color: #fff; font-size: .76rem; }
+    .side-stack { display: grid; gap: .75rem; }
+    .rain-card, .air-card { padding: .9rem; }
+    .rain-card { background: #243f6c; }
+    .air-card { background: #e8efc8; color: var(--ink); }
+    .card-kicker { display: block; font-size: .63rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .rain-card .card-kicker { color: #dce5ff; }
+    .rain-card strong, .air-card strong { display: block; margin-top: .25rem; font-size: 1.15rem; line-height: 1.12; }
+    .rain-card p, .air-card p { margin: .3rem 0 0; font-size: .68rem; line-height: 1.35; }
+    .rain-card p { color: #e2e8ff; }
+    .air-card p { color: #42604f; }
+    .rain-bars { display: flex; align-items: end; height: 35px; gap: 4px; margin-top: .6rem; }
+    .rain-bars i { display: block; flex: 1; border-radius: 3px 3px 1px 1px; background: #b3d8ff; }
+    .preview-timeline { grid-column: 1 / -1; padding: .85rem 1rem .9rem; }
+    .timeline-header { display: flex; justify-content: space-between; color: #d5e4d7; font-size: .7rem; font-weight: 700; }
+    .timeline-header span:last-child { color: #dff09e; }
+    .timeline-line { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin-top: .6rem; }
+    .timeline-line::before { position: absolute; top: .45rem; right: 0; left: 0; height: 2px; background: #ffffff42; content: ""; }
+    .timeline-line span { position: relative; z-index: 1; display: grid; justify-items: center; gap: .25rem; color: #d3e1d5; font-size: .58rem; }
+    .timeline-line i { display: block; width: .72rem; height: .72rem; border: 2px solid #dff09e; border-radius: 50%; background: var(--forest-light); }
+    .timeline-line span:nth-child(4) i { background: var(--lime); }
+
+    .section { padding: clamp(4rem, 8vw, 7.5rem) 0; }
+    .section-header { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
+    .section-header p:not(.eyebrow) { max-width: 43ch; margin: 0; color: var(--muted); }
+    .section-header h2 { max-width: 12ch; margin-bottom: 0; }
+    .signal-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+    .signal-item { min-width: 0; padding: 1.2rem clamp(.85rem, 2vw, 1.55rem); border-right: 1px solid var(--line); }
+    .signal-item:last-child { border-right: 0; }
+    .signal-item span, .signal-item strong, .signal-item small { display: block; }
+    .signal-item span { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .signal-item strong { margin: .35rem 0 .1rem; font-size: 1.08rem; line-height: 1.2; }
+    .signal-item small { color: var(--muted); font-size: .73rem; line-height: 1.35; }
+    .signal-item:nth-child(1) span { color: #467b6f; }
+    .signal-item:nth-child(2) span { color: #356c94; }
+    .signal-item:nth-child(3) span { color: #a26022; }
+    .signal-item:nth-child(4) span { color: #7f4441; }
+
+    .workspace { background: #e9eee1; }
+    .workspace-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1rem; }
+    .workspace-card { position: relative; min-width: 0; min-height: 265px; padding: clamp(1.35rem, 3vw, 2.3rem); overflow: hidden; border: 1px solid #cfd8c9; border-radius: 1rem; background: var(--surface); }
+    .workspace-card h3 { max-width: 12ch; font-size: clamp(1.7rem, 2.7vw, 2.55rem); }
+    .workspace-card p:not(.eyebrow) { max-width: 39ch; margin-bottom: 1rem; color: var(--muted); font-size: .9rem; }
+    .workspace-card .text-link { position: absolute; bottom: 1.4rem; }
+    .forecast-card { background: linear-gradient(135deg, #fbfcf4, #e4f1e5); }
+    .forecast-card::after { position: absolute; right: -40px; bottom: -65px; width: 235px; height: 235px; border-radius: 50%; background: #b7ded3; content: ""; }
+    .radar-card { background: #173d5a; color: #f9fcff; }
+    .radar-card p:not(.eyebrow) { color: #d8e6ef; }
+    .radar-card .eyebrow { color: #d9ed9f; }
+    .radar-card .text-link { color: #fff; }
+    .radar-dots { position: absolute; right: 1.5rem; bottom: 1.4rem; width: 11.5rem; height: 8.5rem; opacity: .93; background-image: radial-gradient(circle at 30% 25%, #b9ed78 0 5px, transparent 6px), radial-gradient(circle at 49% 43%, #dbea74 0 7px, transparent 8px), radial-gradient(circle at 67% 54%, #f0b85d 0 8px, transparent 9px), radial-gradient(circle at 52% 78%, #78cee0 0 5px, transparent 6px), radial-gradient(circle at 85% 17%, #b1e094 0 4px, transparent 5px); border: 1px solid #ffffff47; border-radius: 43% 57% 64% 36% / 45% 45% 55% 55%; transform: rotate(-11deg); }
+    .farm-card { background: #f6ebd2; }
+    .farm-card::after { position: absolute; right: 1.25rem; bottom: 1.3rem; width: 8.7rem; height: 7.2rem; border-radius: 58% 42% 53% 47%; background: repeating-linear-gradient(-35deg, transparent 0 12px, #d5ad6e 13px 16px); opacity: .65; content: ""; }
+    .alerts-card { background: #f4dddd; }
+    .alerts-card::after { position: absolute; right: 1.5rem; bottom: 1.7rem; width: 4.4rem; height: 4.4rem; border: 11px solid #a94c46; border-radius: 50%; box-shadow: 0 0 0 13px #a94c461c; content: ""; }
+
+    .farm-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 7vw, 7rem); }
+    .farm-layout > div > p:not(.eyebrow) { max-width: 45ch; color: var(--muted); }
+    .checks-panel { padding: clamp(1.1rem, 3vw, 1.75rem); border-radius: 1rem; background: var(--forest); color: var(--paper); }
+    .checks-panel h3 { color: var(--lime); }
+    .checks-panel > p { margin-bottom: 1rem; color: #c8d9cc; font-size: .85rem; }
+    .check-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+    .check-list li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .7rem; align-items: start; padding: .72rem 0 0; border-top: 1px solid #ffffff2b; }
+    .check-list b { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 50%; background: #ffffff18; color: var(--lime); font: 500 .72rem var(--mono); }
+    .check-list strong, .check-list span { display: block; }
+    .check-list strong { color: #fff; font-size: .83rem; }
+    .check-list span { margin-top: .1rem; color: #c8d9cc; font-size: .75rem; line-height: 1.4; }
+    .farm-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.45rem; }
+    .farm-actions .text-link { color: #205c49; }
+
+    .cta { padding: clamp(2.8rem, 6vw, 5rem) 0; background: #e1f09f; }
+    .cta .shell { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .cta h2 { max-width: 15ch; margin: 0; font-size: clamp(2rem, 3.6vw, 3.45rem); }
+    .cta p { max-width: 44ch; margin: .65rem 0 0; color: #345447; }
+    .cta .button { flex: 0 0 auto; background: var(--forest); color: var(--paper); }
+    .cta .button:hover { background: #164438; }
+
+    footer { background: var(--forest); color: var(--paper); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.65rem 0 max(1.8rem, env(safe-area-inset-bottom)); }
+    .footer-inner p { max-width: 58ch; margin: 0; color: #c8d9cc; font-size: .77rem; }
+    .footer-inner .brand img { display: none; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .farm-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero-grid { max-width: 680px; }
+      .dashboard-preview { max-width: 690px; }
+      .workspace-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace-card:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 32px, 1200px); }
+      .topbar { min-height: 66px; }
+      .topbar nav { gap: .8rem; }
+      .topbar nav .nav-link { display: none; }
+      .brand { font-size: .95rem; }
+      h1 { font-size: clamp(3.15rem, 15vw, 4.5rem); }
+      .hero { padding-top: 2.7rem; }
+      .preview-grid { grid-template-columns: minmax(0, 1fr); }
+      .now-card { min-height: 205px; }
+      .side-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preview-timeline { grid-column: 1 / -1; }
+      .section-header { display: block; }
+      .section-header h2 { margin-bottom: .9rem; }
+      .signal-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .signal-item:nth-child(2) { border-right: 0; }
+      .signal-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .workspace-card:first-child { grid-column: auto; }
+      .workspace-card { min-height: 245px; }
+      .cta .shell, .footer-inner { display: block; }
+      .cta .button { width: 100%; margin-top: 1.4rem; }
+      .footer-inner p { margin-top: .75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#top" aria-label="MAUSAM home"><img src="./icons/mausam-icon.svg" alt="" width="34" height="34">MAUSAM</a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link" href="#forecast">Forecast</a>
+        <a class="nav-link" href="#tools">Tools</a>
+        <a class="nav-link" href="#farm">For farms</a>
+        <a class="sign-in" href="./Mausam-2.html?signin=1">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero on-dark" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Your local weather workspace</p>
+          <h1 id="hero-title">Weather that works with <em>your day.</em></h1>
+          <p>One calm, detailed place to check the forecast, track nearby rain, understand local conditions and make a better plan before you leave home or head to the field.</p>
+          <div class="actions">
+            <a class="button" href="./Mausam-2.html?guest=1#home">Open full dashboard</a>
+            <a class="button button-secondary" href="#forecast">Explore features</a>
+          </div>
+          <ul class="trust-row" aria-label="MAUSAM dashboard features">
+            <li>Hourly forecast</li><li>Recent radar</li><li>Farm guidance</li>
+          </ul>
+        </div>
+
+        <section class="dashboard-preview" aria-label="Example MAUSAM dashboard preview">
+          <div class="preview-top">
+            <div><strong>Dashboard preview</strong><small>Open MAUSAM for your current location</small></div>
+            <span class="preview-label">Live workspace</span>
+          </div>
+          <div class="preview-grid">
+            <article class="preview-card now-card">
+              <span class="place">Your saved location</span><span class="condition">Partly cloudy · example display</span>
+              <div class="temperature-row"><span class="temperature">28°</span><span class="feels">Feels like 30°</span><span class="weather-icon" aria-hidden="true">⛅</span></div>
+              <div class="mini-stats"><div><span>Humidity</span><strong>65%</strong></div><div><span>Wind</span><strong>11 km/h</strong></div><div><span>UV index</span><strong>4 · Moderate</strong></div></div>
+            </article>
+            <div class="side-stack">
+              <article class="preview-card rain-card"><span class="card-kicker">Rain outlook</span><strong>40% at 4 PM</strong><p>Plan the dry part of your day first.</p><div class="rain-bars" aria-hidden="true"><i style="height:25%"></i><i style="height:35%"></i><i style="height:72%"></i><i style="height:88%"></i><i style="height:52%"></i><i style="height:31%"></i></div></article>
+              <article class="preview-card air-card"><span class="card-kicker">Air quality</span><strong>Good</strong><p>A clear reading for today’s plans.</p></article>
+            </div>
+            <article class="preview-card preview-timeline">
+              <div class="timeline-header"><span>Today’s forecast</span><span>Next rain window: 4 PM</span></div>
+              <div class="timeline-line" aria-label="Example hourly timeline"><span><i></i>10 AM</span><span><i></i>12 PM</span><span><i></i>2 PM</span><span><i></i>4 PM</span><span><i></i>6 PM</span><span><i></i>8 PM</span></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="forecast" aria-labelledby="forecast-title">
+      <div class="shell">
+        <div class="section-header">
+          <div><p class="eyebrow">Clear signals, not clutter</p><h2 id="forecast-title">Know what matters before you go.</h2></div>
+          <p>MAUSAM puts the small decisions in context: when rain may start, what the wind feels like, how the next few hours compare, and when to check again.</p>
+        </div>
+        <div class="signal-strip" aria-label="Key forecast information">
+          <article class="signal-item"><span>Right now</span><strong>Feels like, wind and humidity</strong><small>Get the local picture at a glance.</small></article>
+          <article class="signal-item"><span>Next hours</span><strong>Rain chance by time</strong><small>Choose a clearer window to travel.</small></article>
+          <article class="signal-item"><span>Five-day view</span><strong>Highs, lows and outlook</strong><small>Compare the days ahead together.</small></article>
+          <article class="signal-item"><span>Alerts</span><strong>Conditions needing attention</strong><small>Forecast signals, not official warnings.</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workspace" id="tools" aria-labelledby="tools-title">
+      <div class="shell">
+        <div class="section-header"><div><p class="eyebrow">Built around real plans</p><h2 id="tools-title">Everything in one focused workspace.</h2></div><a class="text-link" href="./Mausam-2.html?guest=1#home">Open the complete MAUSAM dashboard</a></div>
+        <div class="workspace-grid">
+          <article class="workspace-card forecast-card"><p class="eyebrow">Forecast workspace</p><h3>Search, save and understand any place.</h3><p>Use your device location or search for a city, then compare the current weather, detailed hours and the next five days.</p><a class="text-link" href="./Mausam-2.html?guest=1#home">View live forecast</a></article>
+          <article class="workspace-card radar-card"><p class="eyebrow">Weather map</p><h3>See where rain recently moved.</h3><p>Use recent radar frames to add useful context to the forecast where coverage is available.</p><div class="radar-dots" aria-hidden="true"></div><a class="text-link" href="./Mausam-2.html?guest=1#radar">Open weather map</a></article>
+          <article class="workspace-card farm-card"><p class="eyebrow">Farm workspace</p><h3>Turn weather into a field checklist.</h3><p>Match weather signals with your crop and growth stage, then record what you actually observe on the farm.</p><a class="text-link" href="./Mausam-2.html?guest=1#agriculture">Open farm tools</a></article>
+          <article class="workspace-card alerts-card"><p class="eyebrow">Local alerts</p><h3>Spot conditions worth checking.</h3><p>Review rainfall, wind and other forecast signals that could affect everyday plans and field work.</p><a class="text-link" href="./Mausam-2.html?guest=1#alerts">Review alerts</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="farm" aria-labelledby="farm-title">
+      <div class="shell farm-layout">
+        <div><p class="eyebrow">For farms</p><h2 id="farm-title">A forecast is helpful. Field checks make it practical.</h2><p>MAUSAM keeps the prediction and the field reality separate. Get a weather signal first, then use a crop-aware checklist to decide what should be verified before you irrigate, spray or schedule work.</p><div class="farm-actions"><a class="button" href="./Mausam-2.html?guest=1#agriculture">Open farm workspace</a><a class="text-link" href="./Mausam-2.html?guest=1#community">View field log</a></div></div>
+        <article class="checks-panel"><p class="eyebrow">Example decision flow</p><h3>Rain is possible this afternoon.</h3><p>Use the forecast as a signal, then make the call based on your field.</p><ol class="check-list"><li><b>01</b><div><strong>Read the weather signal</strong><span>Rain may arrive later in the afternoon.</span></div></li><li><b>02</b><div><strong>Verify the field</strong><span>Check soil moisture, pooling and the crop stage.</span></div></li><li><b>03</b><div><strong>Record the result</strong><span>Save a clear note for the next visit.</span></div></li></ol></article>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title"><div class="shell"><div><h2 id="cta-title">Keep your local weather close.</h2><p>Open MAUSAM in your browser whenever you need it. On a supported device, you can also use the browser’s install or Add to Home Screen option.</p></div><a class="button" href="./Mausam-2.html?guest=1">Open MAUSAM</a></div></section>
+  </main>
+
+  <footer><div class="shell footer-inner"><a class="brand" href="#top" aria-label="Back to top">MAUSAM</a><p>Use official local weather and emergency advisories for safety decisions. Radar shows recent observed precipitation where coverage is available; it is not a forecast.</p></div></footer>
+
+  <script>
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(function (error) {
+        console.warn('MAUSAM offline support could not be enabled.', error);
+      });
+    }
+  </script>
+</body>
+</html>

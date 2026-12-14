@@ -1,0 +1,3845 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="theme-color" content="#102c26">
+<meta name="application-name" content="MAUSAM">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MAUSAM | Weather Intelligence</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/mausam-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/mausam-icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+
+<style>
+:root {
+  --bg: #0c1d18;
+  --card: #143127;
+  --card2: #1c4032;
+  --blue: #4baa79;
+  --cyan: #a7ddb7;
+  --white: #f2f8f3;
+  --muted: #adc5b5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+}
+
+header {
+  padding: 24px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--cyan);
+}
+
+.logo span {
+  color: white;
+}
+
+.location {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 20px 7% 110px;
+}
+
+.page {
+  display: none;
+  animation: fade .3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.location-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -10px 0 22px;
+}
+
+.location-tools input {
+  flex: 1 1 190px;
+  margin: 0;
+}
+
+.location-tools button {
+  padding: 11px 14px;
+}
+
+.location-status {
+  margin: -13px 0 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-launch {
+  margin: -7px 0 22px;
+}
+
+.hero {
+  background: linear-gradient(135deg,#275b46,#398061);
+  border-radius: 25px;
+  padding: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 240px;
+  box-shadow: 0 12px 32px #00000026;
+}
+
+.temperature {
+  font-size: 75px;
+  font-weight: 700;
+}
+
+.weather-icon {
+  font-size: 85px;
+}
+
+.hero p {
+  margin-top: 8px;
+  color: #d8efe0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 15px;
+  margin: 22px 0;
+}
+
+.stat, .card {
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.stat .icon {
+  font-size: 25px;
+}
+
+.stat h3 {
+  margin: 12px 0 5px;
+}
+
+.stat p, .muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.section-title {
+  margin: 28px 0 15px;
+  font-size: 19px;
+}
+
+.hourly {
+  display: grid;
+  grid-template-columns: repeat(6,1fr);
+  gap: 10px;
+}
+
+.hour {
+  background: var(--card);
+  padding: 16px 8px;
+  text-align: center;
+  border-radius: 15px;
+  line-height: 2;
+}
+
+.hour span {
+  font-size: 25px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 15px;
+}
+
+.weather-stat {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.weather-stat[data-level="low"] {
+  background: linear-gradient(180deg, rgba(74, 136, 255, 0.14), rgba(20, 49, 39, 0.9));
+  border-color: rgba(130, 177, 255, 0.55);
+}
+
+.weather-stat[data-level="moderate"] {
+  background: linear-gradient(180deg, rgba(255, 191, 77, 0.15), rgba(20, 49, 39, 0.9));
+  border-color: rgba(255, 199, 92, 0.6);
+}
+
+.weather-stat[data-level="high"] {
+  background: linear-gradient(180deg, rgba(43, 186, 255, 0.16), rgba(20, 49, 39, 0.9));
+  border-color: rgba(93, 214, 255, 0.72);
+}
+
+.weather-stat[data-level="severe"] {
+  background: linear-gradient(180deg, rgba(255, 95, 117, 0.16), rgba(20, 49, 39, 0.9));
+  border-color: rgba(255, 123, 142, 0.7);
+}
+
+.condition-scale {
+  margin-top: 18px;
+  background: var(--card);
+  border-radius: 18px;
+  border:     1px solid #ffffff0d;
+  padding: 16px 18px;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.scale-row:last-child {
+  margin-bottom: 0;
+}
+
+.scale-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scale-bar {
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.rain-scale {
+  background: linear-gradient(90deg, #b8f2ff 0%, #73d4ff 35%, #3ea8ff 60%, #215af8 100%);
+}
+
+.cloud-scale {
+  background: linear-gradient(90deg, #f1f7ff 0%, #c7d3db 35%, #7f8d9b 65%, #4a5865 100%);
+}
+
+.scale-stop {
+  display: block;
+  flex: 1;
+  border-right: 1px solid rgba(255,255,255,0.2);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 15px;
+}
+
+.detail-card {
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.detail-card h3 {
+  margin-bottom: 6px;
+}
+
+.detail-card .muted {
+  line-height: 1.55;
+}
+
+.rain-timeline {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: end;
+  gap: 10px;
+  min-height: 120px;
+  margin-top: 18px;
+}
+
+.rain-point {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rain-bar {
+  width: 100%;
+  max-width: 22px;
+  min-height: 10px;
+  border-radius: 999px 999px 5px 5px;
+  background: linear-gradient(180deg, var(--cyan), #32845f);
+  box-shadow: 0 6px 16px #32845f45;
+}
+
+.sun-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sun-time {
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--card2);
+}
+
+.sun-time strong,
+.air-quality strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+}
+
+.air-quality {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 13px;
+  background: #1d4937;
+}
+
+.aqi-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #a7df82;
+  box-shadow: 0 0 0 6px #a7df8222;
+}
+
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.forecast-day {
+  min-width: 0;
+  padding: 16px 10px;
+  border: 1px solid #ffffff0d;
+  border-radius: 15px;
+  background: var(--card);
+  text-align: center;
+}
+
+.forecast-day .day {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.forecast-day .forecast-icon {
+  display: block;
+  margin: 12px 0 8px;
+  font-size: 25px;
+}
+
+.forecast-day strong {
+  font-size: 14px;
+}
+
+.forecast-day small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.live-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: #d8efe0;
+  font-size: 12px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a7df82;
+  box-shadow: 0 0 0 5px #a7df8222;
+}
+
+.radar-panel {
+  overflow: hidden;
+  padding: 0;
+}
+
+#radarMap {
+  min-height: 390px;
+  background: #17352a;
+}
+
+.radar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.radar-toolbar p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.source-note {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.source-note a {
+  color: var(--cyan);
+}
+
+.notification-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.notification-card p {
+  max-width: 62ch;
+  margin: 6px 0 0;
+}
+
+.alerts-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #1d4937, #173629);
+}
+
+.alerts-intro h2 {
+  font-size: 18px;
+  margin-bottom: 7px;
+}
+
+.alerts-intro p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+
+.alert-count {
+  min-width: 82px;
+  text-align: center;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  padding: 12px;
+  background: #ffffff0a;
+}
+
+.alert-count strong {
+  display: block;
+  font-size: 26px;
+}
+
+.alert-count span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.alert-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 15px 0 22px;
+}
+
+.alert-type {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.alert-type-icon {
+  font-size: 20px;
+}
+
+.alert-type strong, .alert-type small {
+  display: block;
+}
+
+.alert-type strong {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.alert-type small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.alerts-heading {
+  margin: 25px 0 12px;
+  font-size: 18px;
+}
+
+.alert {
+  border-left: 4px solid #ffad42;
+  background: #3b2c1d;
+  padding: 19px 20px;
+  border-radius: 12px 16px 16px 12px;
+  margin-bottom: 15px;
+}
+
+.alert.red {
+  border-color: #ff6262;
+  background: #40212a;
+}
+
+.alert.green {
+  border-color: #65cf98;
+  background: #173a2d;
+}
+
+.alert-topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.alert-badge, .alert-time {
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.alert-badge {
+  color: #20170d;
+  background: #ffc66d;
+}
+
+.alert.red .alert-badge {
+  color: #fff;
+  background: #d84f61;
+}
+
+.alert.green .alert-badge {
+  color: #10291d;
+  background: #8ae0ae;
+}
+
+.alert-time {
+  color: var(--muted);
+  background: #ffffff0d;
+}
+
+.alert h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.alert p {
+  color: #d1e1d6;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.alert-action {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff14;
+}
+
+.safety-card {
+  margin-top: 20px;
+}
+
+.safety-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.emergency-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin: 18px 0;
+  border-color: #ff777755;
+  background: linear-gradient(135deg, #43242a, #2d2026);
+}
+
+.emergency-card p {
+  color: #e7cbd0;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+.emergency-card a {
+  color: #ffd2d8;
+}
+
+.emergency-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 130px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #d84f61;
+  color: white !important;
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.emergency-call[hidden] { display: none; }
+
+.emergency-actions {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+
+.emergency-actions button {
+  white-space: nowrap;
+}
+
+.shelter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.shelter-tools select {
+  min-width: 130px;
+  padding: 11px 12px;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  background: var(--card2);
+  color: white;
+  font: inherit;
+}
+
+.shelter-results {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.shelter-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  background: #ffffff06;
+}
+
+.shelter-result strong, .shelter-result small {
+  display: block;
+}
+
+.shelter-result strong { font-size: 13px; }
+.shelter-result small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.shelter-result a { flex: 0 0 auto; color: var(--cyan); font-size: 12px; font-weight: 700; }
+.shelter-note { margin-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+button:hover {
+  opacity: .85;
+}
+
+input {
+  background: var(--card2);
+  border: 1px solid #ffffff20;
+  padding: 14px;
+  color: white;
+  border-radius: 10px;
+  width: 100%;
+  outline: none;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+
+.chat-box {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 20px;
+  min-height: 250px;
+  margin-bottom: 15px;
+}
+
+.message {
+  background: var(--card2);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #102820f5;
+  backdrop-filter: blur(15px);
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 5px;
+  border-top: 1px solid #ffffff15;
+  z-index: 10;
+}
+
+.nav-item {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nav-item span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+
+.nav-item.active {
+  color: var(--cyan);
+}
+
+.nav-item.active span {
+  transform: translateY(-3px);
+}
+
+.report {
+  margin-top: 15px;
+}
+
+/* Farm decision workspace */
+.farm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #24583f, #173d2d);
+}
+
+.farm-hero h2 { margin-bottom: 7px; }
+.farm-hero p { color: #d4e8da; font-size: 13px; line-height: 1.65; }
+
+.farm-live-badge {
+  min-width: 130px;
+  padding: 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #ffffff0c;
+  text-align: center;
+}
+
+.farm-live-badge strong, .farm-live-badge span { display: block; }
+.farm-live-badge strong { font-size: 13px; }
+.farm-live-badge span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+.farm-form-grid, .farm-decision-grid, .community-form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.farm-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.farm-decision-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.community-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.task-add-row { grid-template-columns: minmax(0, 1fr) auto; }
+
+.field-label {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+select, textarea {
+  width: 100%;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--card2);
+  color: var(--white);
+  font: inherit;
+}
+
+textarea { min-height: 92px; resize: vertical; }
+
+.farm-save-row, .farm-note, .community-note {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.farm-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.farm-save-row button { padding: 10px 14px; }
+
+.farm-location { color: var(--cyan); font-weight: 700; }
+
+.decision-card {
+  min-height: 205px;
+  padding: 18px;
+  border: 1px solid #ffffff14;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.decision-card[data-status="go"] { border-color: rgba(108, 222, 157, .55); background: linear-gradient(180deg, rgba(72, 175, 112, .16), var(--card)); }
+.decision-card[data-status="wait"] { border-color: rgba(255, 194, 95, .62); background: linear-gradient(180deg, rgba(255, 187, 65, .13), var(--card)); }
+.decision-card[data-status="avoid"] { border-color: rgba(255, 112, 124, .62); background: linear-gradient(180deg, rgba(227, 81, 99, .15), var(--card)); }
+
+.decision-kicker {
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.decision-card h3 { margin: 8px 0 7px; font-size: 17px; }
+.decision-card p { color: var(--muted); font-size: 12px; line-height: 1.62; }
+.decision-status {
+  display: inline-block;
+  margin-top: 13px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.farm-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.farm-metric {
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--card2);
+}
+
+.farm-metric strong, .farm-metric span { display: block; }
+.farm-metric strong { font-size: 17px; }
+.farm-metric span { margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+
+.advisory-copy {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.farm-task-row, .community-report {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 13px;
+  border: 1px solid #ffffff12;
+  border-radius: 13px;
+  background: #ffffff07;
+}
+
+.farm-task-row label { display: flex; gap: 10px; cursor: pointer; line-height: 1.45; }
+.farm-task-row input { width: auto; margin: 3px 0 0; accent-color: var(--blue); }
+.farm-task-row.done { opacity: .6; }
+.farm-task-row.done span { text-decoration: line-through; }
+
+.community-report > div { min-width: 0; }
+.community-report strong, .community-report small { display: block; }
+.community-report strong { margin: 6px 0; font-size: 13px; }
+.community-report small { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.report-chip {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #ffffff12;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.helpful-button { flex: 0 0 auto; padding: 8px 10px; font-size: 11px; }
+.empty-state { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+/* Personal profile and readable-display settings */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #1c4937, #173329);
+}
+
+.profile-mark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #ffffff2c;
+  border-radius: 18px;
+  background: #ffffff10;
+  font-size: 26px;
+}
+
+.profile-hero h2 { margin-bottom: 5px; font-size: 20px; }
+.profile-hero p { color: #cde3d4; font-size: 12px; line-height: 1.6; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.profile-summary { display: grid; gap: 10px; }
+.profile-summary-row { padding: 13px; border-radius: 13px; background: var(--card2); }
+.profile-summary-row strong, .profile-summary-row span { display: block; }
+.profile-summary-row strong { font-size: 13px; }
+.profile-summary-row span { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.profile-action { margin-top: 13px; }
+.profile-action button { padding: 10px 14px; }
+.profile-privacy { margin-top: 15px; border-color: #a7ddb738; background: linear-gradient(135deg, #173629, #143127); }
+.profile-privacy p { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+body[data-text-size="large"] { font-size: 17px; }
+body[data-text-size="large"] .muted,
+body[data-text-size="large"] .subtitle,
+body[data-text-size="large"] .farm-note,
+body[data-text-size="large"] .community-note { font-size: 13px; }
+
+footer {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px;
+  font-size: 11px;
+}
+
+@media(max-width:700px) {
+  header { padding: 20px 5%; }
+  main { padding: 15px 5% 110px; }
+  .hero { padding: 22px; }
+  .location-tools button { flex: 1 1 auto; }
+  .temperature { font-size: 58px; }
+  .weather-icon { font-size: 60px; }
+  .stats { grid-template-columns: repeat(2,1fr); }
+  .hourly { grid-template-columns: repeat(3,1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .alert-types { grid-template-columns: repeat(2, 1fr); }
+  .alerts-intro { grid-template-columns: 1fr auto; }
+  .emergency-card { grid-template-columns: 1fr; }
+  .emergency-call { width: fit-content; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .forecast-days { grid-template-columns: repeat(5, minmax(90px, 1fr)); overflow-x: auto; padding-bottom: 6px; }
+  .farm-form-grid, .farm-decision-grid, .task-add-row, .profile-grid { grid-template-columns: 1fr; }
+  #radarMap { min-height: 330px; }
+  h1 { font-size: 25px; }
+}
+
+@media(max-width:420px) {
+  header .location { display: none; }
+  .alert-types { grid-template-columns: 1fr; }
+  .alerts-intro { grid-template-columns: 1fr; }
+  .alert-count { display: flex; align-items: center; gap: 8px; width: fit-content; }
+  .alert-count strong { font-size: 20px; }
+  .farm-hero, .community-form-grid { grid-template-columns: 1fr; }
+  .farm-metrics { grid-template-columns: 1fr; }
+}
+
+/* App shell & local sign-in */
+body.auth-open { overflow: hidden; }
+
+.account-button {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px 10px 7px 7px;
+  border: 1px solid rgba(167, 221, 183, .22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  color: var(--white);
+  font-size: 12px;
+}
+
+.account-button.is-visible { display: inline-flex; }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
+.app-status {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.app-status span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.app-status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #a7ddb7; box-shadow: 0 0 0 4px #a7ddb71c; }
+.app-status[data-state="syncing"] .app-status-dot { background: #ffcc6b; box-shadow: 0 0 0 4px #ffcc6b1c; animation: statusPulse 1.2s ease-in-out infinite; }
+.app-status[data-state="offline"] .app-status-dot { background: #ff7b8a; box-shadow: 0 0 0 4px #ff7b8a1c; }
+.app-status[data-state="local"] .app-status-dot { background: #8eb8ff; box-shadow: 0 0 0 4px #8eb8ff1c; }
+@keyframes statusPulse { 50% { opacity: .45; transform: scale(.8); } }
+.account-menu-wrap { position: relative; }
+.account-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  right: 0;
+  width: 188px;
+  overflow: hidden;
+  border: 1px solid rgba(167, 221, 183, .20);
+  border-radius: 14px;
+  background: #17382b;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .28);
+}
+.account-menu[hidden] { display: none; }
+.account-menu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  border-radius: 0;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--white);
+  font-size: 12px;
+  text-align: left;
+}
+.account-menu button + button { border-top: 1px solid rgba(255, 255, 255, .10); }
+.account-menu button:hover { background: rgba(255, 255, 255, .08); opacity: 1; }
+.account-menu .logout-option { color: #ffc1c9; }
+.account-avatar {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a7ddb7, #4baa79);
+  color: #103124;
+  font-size: 11px;
+  font-weight: 800;
+}
+.account-button strong { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.auth-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(380px, .9fr);
+  min-height: 100dvh;
+  overflow: auto;
+  background: #0a1d17;
+}
+
+.auth-screen[hidden] { display: none; }
+
+.auth-showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  overflow: hidden;
+  padding: clamp(30px, 6vw, 72px);
+  background:
+    radial-gradient(circle at 74% 29%, rgba(159, 228, 181, .30), transparent 0 18%),
+    radial-gradient(circle at 20% 88%, rgba(64, 163, 121, .40), transparent 0 25%),
+    linear-gradient(145deg, #0d3226, #174b39 52%, #0f281f);
+}
+
+.auth-showcase::before,
+.auth-showcase::after {
+  position: absolute;
+  content: "";
+  border: 1px solid rgba(203, 244, 216, .18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.auth-showcase::before { width: 440px; height: 440px; top: -210px; right: -125px; }
+.auth-showcase::after { width: 650px; height: 650px; right: -275px; bottom: -440px; }
+
+.auth-logo, .auth-copy, .auth-proof { position: relative; z-index: 1; }
+.auth-logo { display: inline-flex; align-items: center; gap: 10px; color: #eefbf1; font-size: 20px; font-weight: 800; letter-spacing: .12em; }
+.auth-logo-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: #b6e8c4;
+  color: #123527;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+.auth-copy { max-width: 590px; margin: auto 0; padding: 58px 0; }
+.auth-copy .eyebrow { color: #b7ebc6; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.auth-copy h1 { max-width: 600px; margin: 15px 0 18px; font-size: clamp(38px, 5vw, 67px); line-height: 1.04; letter-spacing: -.055em; }
+.auth-copy p { max-width: 510px; color: #d0e9d7; font-size: 16px; line-height: 1.7; }
+.weather-orbit {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: fit-content;
+  margin-top: 34px;
+  padding: 14px 18px 14px 14px;
+  border: 1px solid rgba(218, 248, 225, .18);
+  border-radius: 18px;
+  background: rgba(8, 33, 24, .22);
+  backdrop-filter: blur(12px);
+}
+.weather-orbit-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: rgba(183, 235, 198, .18); font-size: 27px; }
+.weather-orbit strong, .weather-orbit span { display: block; }
+.weather-orbit strong { font-size: 13px; }
+.weather-orbit span { margin-top: 4px; color: #b7d7c1; font-size: 11px; }
+.auth-proof { display: flex; flex-wrap: wrap; gap: 12px 22px; color: #bddbc6; font-size: 12px; }
+.auth-proof span::before { content: "✓"; margin-right: 7px; color: #a7e9bd; font-weight: 800; }
+
+.auth-card-wrap {
+  display: grid;
+  place-items: center;
+  padding: 34px;
+  background: #f4f8f5;
+  color: #173326;
+}
+.auth-card { width: min(100%, 410px); }
+.auth-card .mobile-auth-logo { display: none; }
+.auth-card h2 { margin: 0 0 8px; color: #143426; font-size: 31px; letter-spacing: -.04em; }
+.auth-card > p { margin-bottom: 28px; color: #668075; font-size: 14px; line-height: 1.6; }
+.auth-card label { display: block; margin: 0 0 7px; color: #426255; font-size: 12px; font-weight: 800; }
+.auth-card input {
+  margin-bottom: 15px;
+  border-color: #d7e2da;
+  border-radius: 12px;
+  background: #fff;
+  color: #183b2a;
+}
+.auth-card input:focus { border-color: #4baa79; box-shadow: 0 0 0 4px rgba(75, 170, 121, .14); }
+.auth-primary, .social-sign-in {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.auth-primary { margin-top: 4px; background: #246b4d; }
+.auth-primary:hover { background: #1a573d; opacity: 1; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 23px 0; color: #89a093; font-size: 11px; }
+.auth-divider::before, .auth-divider::after { flex: 1; height: 1px; content: ""; background: #dce6df; }
+.social-sign-in { border: 1px solid #d5e1d9; background: #fff; color: #254436; font-weight: 700; }
+.social-sign-in:hover { border-color: #9ebbaa; background: #fbfdfb; opacity: 1; }
+.google-glyph { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: conic-gradient(#4285f4 0 25%, #34a853 0 50%, #fbbc05 0 75%, #ea4335 0); color: white; font-size: 12px; font-weight: 900; }
+.google-sign-in-slot { display: grid; min-height: 50px; place-items: center; overflow: hidden; border-radius: 12px; }
+.google-sign-in-slot > div { width: 100%; }
+.apple-sign-in { margin-top: 10px; border-color: #17221c; background: #17221c; color: #fff; }
+.apple-sign-in:hover { border-color: #294736; background: #294736; }
+.apple-glyph { width: 20px; font-size: 19px; line-height: 1; font-family: Arial, sans-serif; }
+.install-app { margin-top: 10px; border-color: #b7d8c2; background: #edf7f0; color: #1f5b3e; }
+.install-app:hover { border-color: #82b697; background: #e1f2e6; opacity: 1; }
+.install-app-status { min-height: 18px; margin: 9px 0 0; color: #668075; font-size: 11px; line-height: 1.5; text-align: center; }
+.guest-link { display: block; width: fit-content; margin: 18px auto 0; padding: 5px; background: transparent; color: #397457; font-size: 12px; text-decoration: underline; }
+.auth-status { min-height: 21px; margin: 17px 0 0; color: #668075; font-size: 11px; line-height: 1.55; text-align: center; }
+.auth-privacy { margin-top: 26px; color: #7a9486; font-size: 10px; line-height: 1.6; text-align: center; }
+.auth-terms { margin-top: 14px; color: #8aa094; font-size: 10px; line-height: 1.55; text-align: center; }
+.auth-terms a { color: #397457; text-underline-offset: 2px; }
+
+@media(max-width:760px) {
+  .auth-screen { display: block; background: #f4f8f5; }
+  .auth-showcase { display: none; }
+  .auth-card-wrap { min-height: 100dvh; padding: 30px 24px; }
+  .auth-card .mobile-auth-logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 48px; color: #1a4b35; font-size: 16px; font-weight: 800; letter-spacing: .1em; }
+  .auth-card .mobile-auth-logo .auth-logo-mark { width: 31px; height: 31px; border-radius: 10px; font-size: 16px; }
+  .auth-card h2 { font-size: 29px; }
+  .account-button strong { max-width: 74px; }
+  .header-actions { gap: 8px; }
+  .app-status { max-width: 112px; }
+}
+</style>
+<link rel="stylesheet" href="./dashboard-theme.css">
+<link rel="stylesheet" href="./sign-in.css">
+</head>
+
+<body>
+
+<section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+  <div class="auth-showcase">
+    <a class="auth-logo" href="./index.html"><img src="./icons/mausam-icon-192.png" alt="" width="38" height="38">MAUSAM</a>
+    <div class="auth-copy">
+      <p class="eyebrow">The weather desk</p>
+      <h1>Plan around the weather.</h1>
+      <p>Local forecasts, live radar and a place to keep track of your fieldwork.</p>
+    </div>
+  </div>
+
+  <div class="auth-card-wrap">
+    <div class="auth-card">
+      <a class="mobile-auth-logo auth-logo" href="./index.html"><img src="./icons/mausam-icon-192.png" alt="" width="38" height="38">MAUSAM</a>
+      <h2 id="authTitle">Welcome to MAUSAM.</h2>
+      <p>Open the dashboard as a guest or choose how to sign in.</p>
+      <button class="auth-primary" id="guestSignIn" type="button">Explore without an account</button>
+      <div class="auth-divider">Sign-in options</div>
+      <div class="google-sign-in-slot" id="googleSignIn" aria-label="Continue with Google" hidden></div>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+      <details class="email-option" id="emailOption">
+        <summary id="emailOptionLabel">Use an email address</summary>
+        <form id="signInForm" novalidate>
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          <label for="authName">Display name <span>(optional)</span></label>
+          <input id="authName" type="text" maxlength="40" autocomplete="name" placeholder="Your name">
+          <button class="social-sign-in" id="emailSignInButton" type="submit">Continue with email</button>
+        </form>
+      </details>
+      <button class="social-sign-in install-app" type="button" data-install-app hidden>Install the MAUSAM app</button>
+      <p class="install-app-status" data-install-status aria-live="polite"></p>
+      <p class="auth-privacy" id="signInPrivacy">Guest preferences stay in this browser. Google verifies your identity for a local MAUSAM profile.</p>
+    </div>
+  </div>
+</section>
+
+<header class="dashboard-header">
+  <a class="logo" href="./index.html" aria-label="MAUSAM website"><img src="./icons/mausam-icon-192.png" alt="" width="36" height="36">MAUSAM</a>
+  <div class="header-actions">
+    <div class="location">📍 <span id="location">Kuniyamuthur, Coimbatore</span></div>
+    <div class="app-status" id="appStatus" data-state="local" role="status" aria-live="polite"><span class="app-status-dot" aria-hidden="true"></span><span id="appStatusText">Saved on this device</span></div>
+    <div class="account-menu-wrap">
+      <button class="account-button" id="accountButton" type="button" aria-label="Open account options" aria-expanded="false" aria-controls="accountMenu"><span class="account-avatar" id="accountInitial">M</span><strong id="accountName">My profile</strong></button>
+      <div class="account-menu" id="accountMenu" hidden>
+        <button type="button" data-install-app hidden><span aria-hidden="true">&#8681;</span>Install MAUSAM app</button>
+        <button id="openProfileButton" type="button"><span aria-hidden="true">&#9786;</span>Profile &amp; settings</button>
+        <button class="logout-option" id="headerSignOutButton" type="button"><span aria-hidden="true">&#8592;</span>Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-main">
+
+<!-- HOME -->
+<section class="page active" id="home">
+  <p class="dashboard-kicker">The weather desk</p>
+  <h1>Your local forecast</h1>
+  <p class="subtitle">See what’s happening now and plan around the next change in weather.</p>
+
+  <div class="location-tools">
+    <input id="citySearch" type="search" placeholder="Search a city, for example Chennai" aria-label="Search a city">
+    <button id="searchCity" type="button">Find city</button>
+    <button id="useMyLocation" type="button">Use my location</button>
+  </div>
+  <p class="location-status" id="locationStatus" aria-live="polite"></p>
+  <div class="forecast-actions" role="group" aria-label="Weather tools">
+    <button id="openLiveMap" type="button">Radar map</button>
+    <button id="openForecastAlerts" type="button">Weather alerts</button>
+    <button id="openFarmDesk" type="button">Farm planning</button>
+  </div>
+
+  <div class="hero" id="currentWeather" data-weather-state="loading">
+    <div>
+      <div class="hero-meta">
+        <p id="forecastLocation">Kuniyamuthur, Coimbatore</p>
+        <p id="today"></p>
+      </div>
+      <div class="temperature" id="currentTemperature" aria-live="polite">—°</div>
+      <h2 id="currentCondition">Loading current weather…</h2>
+      <p id="feelsLike"></p>
+      <p class="live-note"><span class="live-dot" aria-hidden="true"></span><span id="weatherUpdated" role="status">Connecting to live weather…</span></p>
+      <button id="refreshWeather" type="button">Refresh weather</button>
+    </div>
+    <div class="weather-icon" id="currentIcon" aria-hidden="true"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="icon">💧</div>
+      <h3 id="humidity">—</h3>
+      <p>Humidity</p>
+    </div>
+    <div class="stat">
+      <div class="icon">💨</div>
+      <h3 id="windSpeed">—</h3>
+      <p>Wind Speed</p>
+    </div>
+    <div class="stat">
+      <div class="icon">🌧️</div>
+      <h3 id="rainChance">—</h3>
+      <p>Peak precip. chance · next 6 hours</p>
+    </div>
+    <div class="stat">
+      <div class="icon">☀️</div>
+      <h3 id="uvIndex">—</h3>
+      <p>UV Index</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="hourlyTitle">Next 6 hours</h2>
+  <div class="hourly" id="hourlyForecast" role="region" aria-labelledby="hourlyTitle" tabindex="0"></div>
+
+  <section class="forecast-section" aria-labelledby="dailyTitle">
+    <h2 class="section-title" id="dailyTitle">Five-day outlook</h2>
+    <p class="subtitle">Open any day for expected precipitation, winds and daylight. Peak chance is the highest hourly chance that day.</p>
+    <p class="muted" id="forecastLoadMessage" role="status">Loading your five-day forecast…</p>
+    <div class="forecast-days" id="dailyForecast"></div>
+  </section>
+
+  <h2 class="section-title">Daylight, air and precipitation</h2>
+  <div class="detail-grid">
+    <article class="detail-card">
+      <h3>Hourly precipitation chance</h3>
+      <p class="muted" id="rainOutlook">Loading local precipitation outlook…</p>
+      <div class="rain-timeline" id="rainTimeline" aria-label="Live hourly chance of rain"></div>
+    </article>
+
+    <article class="detail-card">
+      <h3>Sun, air &amp; comfort</h3>
+      <p class="muted">Daylight and air-quality information for planning your time outside.</p>
+      <div class="sun-times">
+        <div class="sun-time">
+          <span class="muted">Sunrise</span>
+          <strong id="sunrise">—</strong>
+        </div>
+        <div class="sun-time">
+          <span class="muted">Sunset</span>
+          <strong id="sunset">—</strong>
+        </div>
+      </div>
+      <div class="air-quality">
+        <span class="aqi-dot" aria-hidden="true"></span>
+        <div>
+          <span class="muted">Air quality</span>
+          <strong id="airQuality">Loading…</strong>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <h2 class="section-title">Using the forecast</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Where the data comes from</h3>
+      <p class="muted">Open-Meteo supplies the forecast. The live map shows recent observed precipitation where radar coverage is available.</p>
+    </div>
+    <div class="card">
+      <h3>Check official warnings</h3>
+      <p class="muted">Follow warnings from your local weather service when conditions could affect travel or outdoor work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RADAR -->
+<section class="page" id="radar">
+  <h1>Live Weather Map</h1>
+  <p class="subtitle">Recent precipitation radar for your selected location.</p>
+  <div class="card radar-panel">
+    <div id="radarMap" aria-label="Interactive weather radar map"></div>
+    <div class="radar-toolbar">
+      <div>
+        <h3>Live precipitation radar</h3>
+        <p id="radarStatus">Loading the latest radar frame…</p>
+      </div>
+      <button id="playRadar" type="button">Play last 2 hours</button>
+    </div>
+  </div>
+  <small class="source-note">Radar imagery by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>. Coverage varies by location; this layer shows observed past precipitation, not a forecast.</small>
+
+  <h2 class="section-title">Nearby shelters &amp; camps</h2>
+  <div class="card">
+    <div class="shelter-tools">
+      <label for="shelterRadius">Search radius</label>
+      <select id="shelterRadius">
+        <option value="5000">5 km</option>
+        <option value="10000" selected>10 km</option>
+        <option value="20000">20 km</option>
+      </select>
+      <button id="findShelters" type="button">Find nearby places</button>
+    </div>
+    <p class="shelter-note" id="shelterStatus" aria-live="polite">Search OpenStreetMap for mapped shelters, evacuation assembly points and campsites around the selected location.</p>
+    <p class="shelter-note" id="shelterFallback" hidden></p>
+    <div class="shelter-results" id="shelterResults"></div>
+    <p class="shelter-note">Map listings may be incomplete, outdated, closed, or not intended for emergencies. A campsite is not necessarily a shelter. Confirm availability and follow local authorities; never travel into a hazard to reach a mapped place. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  </div>
+
+  <h2 class="section-title">Radar Layers</h2>
+  <div class="grid">
+    <div class="stat weather-stat" data-level="low" id="rainStat">🌧️<h3 id="rainfallValue">—</h3><p>Rainfall</p></div>
+    <div class="stat weather-stat" data-level="low" id="stormStat">⛈️<h3 id="stormValue">—</h3><p>Storms</p></div>
+    <div class="stat weather-stat" data-level="low" id="windStat">🌬️<h3 id="windValue">—</h3><p>Wind</p></div>
+    <div class="stat weather-stat" data-level="low" id="cloudStat">☁️<h3 id="cloudValue">—</h3><p>Clouds</p></div>
+    <div class="stat weather-stat" data-level="low" id="warningStat" style="grid-column: span 2;">ℹ️<h3 id="warningValue">Forecast only</h3><p>Official warnings not connected</p></div>
+  </div>
+
+  <div class="condition-scale" aria-label="Weather intensity legend">
+    <div class="scale-row">
+      <span class="scale-label">Rain</span>
+      <div class="scale-bar rain-scale" aria-hidden="true">
+        <span class="scale-stop" style="background: rgba(184,242,255,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(115,212,255,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(62,168,255,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(33,90,248,0.9);"></span>
+      </div>
+      <small class="muted">Low → Heavy</small>
+    </div>
+    <div class="scale-row">
+      <span class="scale-label">Clouds</span>
+      <div class="scale-bar cloud-scale" aria-hidden="true">
+        <span class="scale-stop" style="background: rgba(241,247,255,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(199,211,219,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(127,141,155,0.9);"></span>
+        <span class="scale-stop" style="background: rgba(74,88,101,0.9);"></span>
+      </div>
+      <small class="muted">Clear → Overcast</small>
+    </div>
+  </div>
+</section>
+
+<!-- ALERTS -->
+<section class="page" id="alerts">
+  <h1>Weather Alerts</h1>
+  <p class="subtitle">Weather risks to watch for around <span id="alertsLocation">your selected location</span>.</p>
+
+  <div class="card alerts-intro">
+    <div>
+      <h2>Know what is being monitored</h2>
+      <p>These are automated, threshold-based signals from forecast data—not official emergency warnings or a substitute for local guidance. Forecasts can change quickly; use your local meteorological service and emergency authorities for verified alerts and instructions.</p>
+    </div>
+    <div class="alert-count" aria-live="polite"><strong id="alertCount">—</strong><span>active signals</span></div>
+  </div>
+
+  <div class="card emergency-card">
+    <div>
+      <h2>🚨 Emergency support</h2>
+      <p id="emergencyContactText">If anyone is in immediate danger, contact local emergency services now. We are checking the selected location's emergency contact.</p>
+      <p id="emergencySource"></p>
+    </div>
+    <div class="emergency-actions">
+      <a class="emergency-call" id="emergencyCall" href="tel:112" hidden aria-label="Call emergency services">Call <span id="emergencyNumber">112</span></a>
+      <button id="findShelterFromAlert" type="button">Find nearby shelter</button>
+    </div>
+  </div>
+
+  <div class="card notification-card">
+    <div>
+      <h3>Browser weather alerts</h3>
+      <p class="muted" id="notificationStatus">Opt in to browser notifications for forecast signals while this page is open.</p>
+    </div>
+    <button id="enableNotifications" type="button">Enable alerts</button>
+  </div>
+
+  <h2 class="alerts-heading">Alert types monitored</h2>
+  <div class="alert-types" aria-label="Weather alert types">
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">🌧️</span><div><strong>Rain probability</strong><small>High forecast chance of precipitation in the next 6 hours</small></div></div>
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">⛈️</span><div><strong>Thunderstorms</strong><small>Thunderstorm conditions reported in the current forecast</small></div></div>
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">💨</span><div><strong>Strong winds</strong><small>Elevated sustained wind speed at the selected location</small></div></div>
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">🌡️</span><div><strong>Heat</strong><small>High current temperature; heat index may differ</small></div></div>
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">🥶</span><div><strong>Cold</strong><small>Low current temperature; local exposure risks vary</small></div></div>
+    <div class="alert-type"><span class="alert-type-icon" aria-hidden="true">☀️</span><div><strong>High UV</strong><small>Elevated maximum UV index in today's forecast</small></div></div>
+  </div>
+
+  <h2 class="alerts-heading">Current conditions</h2>
+  <p class="subtitle" id="alertForecastStatus" hidden></p>
+  <div id="liveAlerts" aria-live="polite"></div>
+
+  <div class="card safety-card">
+    <h3>🛡️ If conditions become dangerous</h3>
+    <p>Follow instructions from local authorities, move to a safer place when advised, and keep essential medicines, water, a charged phone and emergency contacts accessible. If there is immediate danger, contact your area's emergency services.</p>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section class="page" id="assistant">
+  <h1>MAUSAM AI</h1>
+  <p class="subtitle">Your weather conversation assistant.</p>
+
+  <div class="chat-box" id="chat">
+    <div class="message">
+      👋 Hello! I'm Mausam's demo assistant. Ask me about weather, forecasts or safety tips.
+    </div>
+  </div>
+
+  <input id="question" placeholder="Ask about the weather...">
+  <button onclick="askAI()">Send Message ➤</button>
+  <p class="muted" style="margin-top:15px">
+    Demo assistant: answers are predefined, not generated by a live AI model.
+  </p>
+</section>
+
+<!-- AGRICULTURE -->
+<section class="page" id="agriculture">
+  <h1>Farm weather desk</h1>
+  <p class="subtitle">Turn the live forecast into safer, practical field decisions.</p>
+
+  <div class="card farm-hero">
+    <div>
+      <h2>Today at your farm</h2>
+      <p id="farmSummary">Loading conditions for your selected location.</p>
+    </div>
+    <div class="farm-live-badge">
+      <strong id="farmLocation">Selected location</strong>
+      <span id="farmUpdated">Waiting for live weather</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Set up this field</h2>
+    <p class="muted" style="margin:7px 0 16px">Advice changes with the crop stage and the selected weather location.</p>
+    <div class="farm-form-grid">
+      <div>
+        <label class="field-label" for="farmName">Field name</label>
+        <input id="farmName" maxlength="40" placeholder="e.g. North paddy field" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="crop">Crop</label>
+        <select id="crop">
+          <option value="Rice">Rice / paddy</option>
+          <option value="Wheat">Wheat</option>
+          <option value="Cotton">Cotton</option>
+          <option value="Sugarcane">Sugarcane</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Other">Other crop</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="cropStage">Crop stage</label>
+        <select id="cropStage">
+          <option value="Sowing / transplanting">Sowing / transplanting</option>
+          <option value="Vegetative growth">Vegetative growth</option>
+          <option value="Flowering / fruiting">Flowering / fruiting</option>
+          <option value="Maturity / harvest">Maturity / harvest</option>
+        </select>
+      </div>
+    </div>
+    <div class="farm-save-row">
+      <button id="saveFarmProfile" type="button">Update field advice</button>
+      <span id="farmProfileStatus" class="farm-note">Saved only on this device.</span>
+    </div>
+  </div>
+
+  <h2 class="section-title">Weather-based decisions</h2>
+  <div class="farm-decision-grid" id="farmDecisions" aria-live="polite">
+    <article class="decision-card"><p>Loading live decision support…</p></article>
+  </div>
+
+  <div class="farm-metrics" aria-label="Farm weather measurements">
+    <div class="farm-metric"><strong id="farmRainfall">—</strong><span>Forecast rain, next 24 hours</span></div>
+    <div class="farm-metric"><strong id="farmSoil">—</strong><span>Surface soil moisture indicator</span></div>
+    <div class="farm-metric"><strong id="farmEvapo">—</strong><span>Estimated evapotranspiration, next 24 hours</span></div>
+  </div>
+  <p class="farm-note">Surface soil moisture is a modelled 0–1 cm indicator, not a root-zone sensor. Confirm moisture with a field check before irrigating.</p>
+
+  <div class="card report">
+    <h2>Crop-stage note</h2>
+    <p id="cropGuidance" class="advisory-copy">Choose your crop and stage to see a practical reminder.</p>
+    <p class="farm-note">This is decision support, not a pesticide, irrigation, or disease diagnosis prescription. Follow product labels and local agriculture-extension guidance.</p>
+  </div>
+
+  <div class="card report">
+    <h2>Field checklist</h2>
+    <p class="muted" style="margin:7px 0 12px">Keep small jobs visible when the weather window opens.</p>
+    <div class="farm-form-grid task-add-row">
+      <input id="farmTaskInput" maxlength="110" placeholder="e.g. Inspect drainage at south bund" aria-label="New field checklist item">
+      <button id="addFarmTask" type="button">Add task</button>
+    </div>
+    <div id="farmTasks" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="page" id="community">
+  <h1>Local field watch</h1>
+  <p class="subtitle">Record what is actually happening on the ground—rain, wind, pest pressure, or access issues.</p>
+
+  <div class="card">
+    <h2>Log an observation</h2>
+    <p class="community-note">Be specific about the area and condition. Do not post personal phone numbers, farm addresses, or emergency claims.</p>
+    <div class="community-form-grid" style="margin-top:14px">
+      <div>
+        <label class="field-label" for="reportType">Observation type</label>
+        <select id="reportType">
+          <option value="Rainfall">Rainfall</option>
+          <option value="Wind / storm">Wind / storm</option>
+          <option value="Water / irrigation">Water / irrigation</option>
+          <option value="Pest / disease signs">Pest / disease signs</option>
+          <option value="Road / market access">Road / market access</option>
+          <option value="Other field condition">Other field condition</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="reportArea">Area or village</label>
+        <input id="reportArea" maxlength="60" placeholder="e.g. Kovilpatti west" autocomplete="off">
+      </div>
+    </div>
+    <label class="field-label" for="reportText" style="margin-top:14px">What did you observe?</label>
+    <textarea id="reportText" maxlength="280" placeholder="e.g. Light rain started around 3 pm; farm track is muddy but passable."></textarea>
+    <div class="farm-save-row">
+      <button id="submitReport" type="button">Save local observation</button>
+      <span id="reportResult" class="community-note" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="fieldLogTitle">This device's field log</h2>
+  <div id="reports" aria-live="polite"></div>
+  <p class="community-note" id="fieldLogNote">This prototype stores observations only in this browser. They are not verified, sent to other farmers, or an official warning feed.</p>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+  <h1>Farmer profile</h1>
+  <p class="subtitle">Keep the app comfortable and relevant to the way you work.</p>
+
+  <div class="card profile-hero">
+    <div class="profile-mark" aria-hidden="true">🌾</div>
+    <div>
+      <h2 id="profileHeading">Your farm profile</h2>
+      <p id="profileSubheading">Set a few local preferences for this device.</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="card">
+      <h2>About you</h2>
+      <p class="muted" style="margin:7px 0 16px">Optional details help make this device feel like your field desk.</p>
+      <label class="field-label" for="profileName">Name</label>
+      <input id="profileName" maxlength="40" placeholder="e.g. Kavitha" autocomplete="name">
+      <label class="field-label" for="profileRole">You use this app as</label>
+      <select id="profileRole">
+        <option value="Farmer">Farmer</option>
+        <option value="Farmer group member">Farmer group member</option>
+        <option value="Extension worker">Extension worker</option>
+        <option value="Student / learner">Student / learner</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>Display preferences</h2>
+      <p class="muted" style="margin:7px 0 16px">These choices are saved only in this browser.</p>
+      <label class="field-label" for="profileLanguage">Preferred advisory language</label>
+      <select id="profileLanguage">
+        <option value="English">English</option>
+        <option value="Tamil">Tamil</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Telugu">Telugu</option>
+      </select>
+      <label class="field-label" for="profileTextSize" style="margin-top:14px">Reading size</label>
+      <select id="profileTextSize">
+        <option value="standard">Standard</option>
+        <option value="large">Large text</option>
+      </select>
+      <p class="farm-note">The interface is currently in English. Your language selection is stored as a preference for future multilingual advisories.</p>
+    </div>
+  </div>
+
+  <div class="farm-save-row">
+    <button id="saveUserProfile" type="button">Save profile</button>
+    <span id="profileSaveStatus" class="farm-note" aria-live="polite">Nothing is sent to a server.</span>
+  </div>
+
+  <h2 class="section-title">Your weather setup</h2>
+  <div class="card profile-summary">
+    <div class="profile-summary-row">
+      <strong id="profileWeatherLocation">Selected location</strong>
+      <span>Weather forecasts and farm decisions use this location. Change it whenever your work area changes.</span>
+    </div>
+    <div class="profile-summary-row">
+      <strong>Celsius (°C)</strong>
+      <span>All temperatures use Celsius, which keeps crop and safety guidance consistent.</span>
+    </div>
+    <div class="profile-summary-row">
+      <strong>Weather alerts</strong>
+      <span>Browser alerts remain off unless you enable them from the Alerts page. They only work while this page is open.</span>
+    </div>
+    <div class="profile-action"><button id="changeForecastLocation" type="button">Change forecast location</button></div>
+  </div>
+
+  <div class="card profile-privacy">
+    <h2 id="profileStorageTitle">Local data and safety</h2>
+    <p id="profileStorageCopy">Your saved profile, field settings, task list, and local field observations are stored in this browser only. When you choose Google sign-in, a short-lived Google credential is sent to MAUSAM's Netlify verification endpoint and is not stored as a server-side profile. This prototype does not create a public farmer network or replace official weather, agriculture, or emergency advice.</p>
+    <div class="profile-action"><button id="signOutButton" type="button">Sign out of this device</button></div>
+  </div>
+</section>
+
+</main>
+
+<!-- NAVIGATION -->
+<nav class="bottom-nav" aria-label="Dashboard">
+  <button type="button" class="nav-item active" id="homeNav" data-page="home" aria-current="page"><span aria-hidden="true">🏠</span>Home</button>
+  <button type="button" class="nav-item" id="radarNav" data-page="radar"><span aria-hidden="true">🗺️</span>Live Map</button>
+  <button type="button" class="nav-item" data-page="alerts"><span aria-hidden="true">🔔</span>Alerts</button>
+  <button type="button" class="nav-item" data-page="assistant"><span aria-hidden="true">💬</span>Assistant</button>
+  <button type="button" class="nav-item" data-page="agriculture"><span aria-hidden="true">🌱</span>Farm</button>
+  <button type="button" class="nav-item" data-page="community"><span aria-hidden="true">📝</span>Field Log</button>
+  <button type="button" class="nav-item" id="profileNav" data-page="profile"><span aria-hidden="true">👤</span>Profile</button>
+</nav>
+
+<footer class="dashboard-footer">
+  MAUSAM © 2026 | Weather Intelligence Platform<br>
+  Demonstration prototype – not an operational warning service.
+</footer>
+
+<script id="leafletScript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="./supabase-config.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="./mausam-cloud.js" defer></script>
+<script>
+const DEFAULT_LOCATION = Object.freeze({
+  name: 'Kuniyamuthur, Coimbatore',
+  latitude: 10.9632,
+  longitude: 76.9470,
+  countryCode: 'IN'
+});
+
+const WMO_WEATHER = Object.freeze({
+  0: { label: 'Clear sky', icon: '☀️' },
+  1: { label: 'Mainly clear', icon: '🌤️' },
+  2: { label: 'Partly cloudy', icon: '⛅' },
+  3: { label: 'Overcast', icon: '☁️' },
+  45: { label: 'Foggy', icon: '🌫️' },
+  48: { label: 'Rime fog', icon: '🌫️' },
+  51: { label: 'Light drizzle', icon: '🌦️' },
+  53: { label: 'Drizzle', icon: '🌦️' },
+  55: { label: 'Heavy drizzle', icon: '🌧️' },
+  56: { label: 'Freezing drizzle', icon: '🌨️' },
+  57: { label: 'Freezing drizzle', icon: '🌨️' },
+  61: { label: 'Slight rain', icon: '🌦️' },
+  63: { label: 'Rain', icon: '🌧️' },
+  65: { label: 'Heavy rain', icon: '🌧️' },
+  66: { label: 'Freezing rain', icon: '🌨️' },
+  67: { label: 'Freezing rain', icon: '🌨️' },
+  71: { label: 'Light snow', icon: '❄️' },
+  73: { label: 'Snow', icon: '❄️' },
+  75: { label: 'Heavy snow', icon: '❄️' },
+  77: { label: 'Snow grains', icon: '❄️' },
+  80: { label: 'Rain showers', icon: '🌦️' },
+  81: { label: 'Rain showers', icon: '🌧️' },
+  82: { label: 'Heavy showers', icon: '🌧️' },
+  85: { label: 'Snow showers', icon: '🌨️' },
+  86: { label: 'Heavy snow showers', icon: '🌨️' },
+  95: { label: 'Thunderstorm', icon: '⛈️' },
+  96: { label: 'Thunderstorm with hail', icon: '⛈️' },
+  99: { label: 'Thunderstorm with hail', icon: '⛈️' }
+});
+
+let activeLocation = restoreLocation();
+let weatherSnapshot = null;
+let weatherRequestId = 0;
+let weatherSnapshotLocation = '';
+let weatherRequestController = null;
+let radarMap = null;
+let radarLayer = null;
+let locationMarker = null;
+let radarFrames = [];
+let radarHost = '';
+let radarFrameIndex = 0;
+let radarPlayback = null;
+let shelterLayer = null;
+let shelterRequestId = 0;
+let shelterSearchComplete = false;
+
+const FARM_PROFILE_STORAGE_KEY = 'mausam-farm-profile-v1';
+const FARM_TASKS_STORAGE_KEY = 'mausam-farm-tasks-v1';
+const COMMUNITY_REPORTS_STORAGE_KEY = 'mausam-local-field-log-v1';
+const USER_PROFILE_STORAGE_KEY = 'mausam-user-profile-v1';
+const APP_SESSION_STORAGE_KEY = 'mausam-app-session-v1';
+const GOOGLE_AUTH_ENDPOINT = '/.netlify/functions/google-auth';
+let googleSignInSetup;
+let authRevision = 0;
+let farmProfile = restoreFarmProfile();
+let userProfile = restoreUserProfile();
+let appSession = restoreAppSession();
+let cloudHydrationPromise = null;
+
+const EMERGENCY_CONTACTS = Object.freeze({
+  IN: { number: '112', name: 'India Emergency Response Support (ERSS)', url: 'https://112.gov.in/' },
+  US: { number: '911', name: 'United States emergency services (all states and Washington, D.C.)', url: 'https://www.911.gov/' },
+  CA: { number: '911', name: 'Canada emergency services', url: 'https://www.canada.ca/en/public-health/services/emergency-preparedness.html' },
+  GB: { number: '999 or 112', dial: '999', name: 'United Kingdom emergency services', url: 'https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers' },
+  AU: { number: '000', name: 'Australian emergency services', url: 'https://www.triplezero.gov.au/' },
+  NZ: { number: '111', name: 'New Zealand emergency services', url: 'https://www.police.govt.nz/call-111' }
+});
+
+const EU_COUNTRY_CODES = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
+const WORLDWIDE_EMERGENCY_DIRECTORY = 'https://cdn.jsdelivr.net/gh/fernando-195/emergency-and-helplines-api@main/data/countries/';
+const WORLDWIDE_EMERGENCY_DIRECTORY_SOURCE = 'https://github.com/fernando-195/emergency-and-helplines-api';
+const worldwideEmergencyCache = Object.create(null);
+let emergencyLookupRequestId = 0;
+
+function weatherMeta(code) {
+  return WMO_WEATHER[code] || { label: 'Unknown conditions', icon: '🌡️' };
+}
+
+function round(value) {
+  return Math.round(Number(value));
+}
+
+function formatTime(value) {
+  if (!value) return '—';
+  const parts = value.slice(11, 16).split(':').map(Number);
+  return new Intl.DateTimeFormat('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  }).format(new Date(2000, 0, 1, parts[0], parts[1]));
+}
+
+function formatDay(value, index) {
+  if (index === 0) return 'Today';
+  return new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(
+    new Date(value + 'T12:00:00')
+  );
+}
+
+function formatForecastDate(value, options) {
+  return new Intl.DateTimeFormat('en-IN', { ...options, timeZone: 'UTC' })
+    .format(new Date(value.slice(0, 10) + 'T12:00:00Z'));
+}
+
+function forecastMetric(value, unit, digits = 0, missing = '—') {
+  return Number.isFinite(value) ? value.toFixed(digits) + unit : missing;
+}
+
+function weatherLocationKey(location) {
+  return location.latitude + ',' + location.longitude;
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function updateMapLocationMarker() {
+  if (!radarMap || !window.L) return;
+
+  if (!locationMarker) {
+    locationMarker = L.marker([activeLocation.latitude, activeLocation.longitude]).addTo(radarMap);
+  } else {
+    locationMarker.setLatLng([activeLocation.latitude, activeLocation.longitude]);
+  }
+
+  const current = weatherSnapshot && weatherSnapshot.current ? weatherSnapshot.current : null;
+  const meta = current ? weatherMeta(current.weather_code) : { label: 'Weather loading', icon: '⏳' };
+  const firstHour = current && weatherSnapshot.hourly
+    ? Math.max(0, weatherSnapshot.hourly.time.findIndex(function (time) {
+        return time >= weatherSnapshot.current.time;
+      }))
+    : 0;
+  const rainChance = current && weatherSnapshot.hourly
+    ? Math.max.apply(null, weatherSnapshot.hourly.precipitation_probability.slice(firstHour, firstHour + 6))
+    : 0;
+
+  const popupHtml = '<div style="color:#0c1d18; font-size:13px; line-height:1.6; min-width:150px;">' +
+    '<strong>' + escapeHtml(activeLocation.name) + '</strong><br>' +
+    '<span>' + meta.icon + ' ' + meta.label + '</span><br>' +
+    'Temp: ' + (current ? round(current.temperature_2m) + '°C' : '—') + '<br>' +
+    'Rain: ' + rainChance + '%<br>' +
+    'Wind: ' + (current ? round(current.wind_speed_10m) + ' km/h' : '—') +
+    '</div>';
+
+  locationMarker.bindPopup(popupHtml).openPopup();
+}
+
+function restoreLocation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mausam-live-location'));
+    if (saved && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && saved.name) {
+      if (!saved.countryCode && /India/i.test(saved.name)) saved.countryCode = 'IN';
+      return saved;
+    }
+  } catch (error) {
+    console.warn('Could not restore saved location.', error);
+  }
+  return DEFAULT_LOCATION;
+}
+
+function saveLocation() {
+  try {
+    localStorage.setItem('mausam-live-location', JSON.stringify(activeLocation));
+  } catch (error) {
+    console.warn('Could not save the selected location.', error);
+  }
+  syncLocalStateToCloud();
+}
+
+function updateLocationLabels() {
+  setText('location', activeLocation.name);
+  setText('forecastLocation', activeLocation.name);
+  setText('alertsLocation', activeLocation.name);
+  setText('farmLocation', activeLocation.name);
+  setText('profileWeatherLocation', activeLocation.name);
+  renderEmergencyContact();
+}
+
+async function replaceSavedPlaceholderLocationName() {
+  if (String(activeLocation.name || '').trim().toLowerCase() !== 'selected location') return;
+  const place = await resolvePlaceDetails(activeLocation.latitude, activeLocation.longitude);
+  activeLocation = {
+    name: place.name,
+    latitude: activeLocation.latitude,
+    longitude: activeLocation.longitude,
+    countryCode: place.countryCode || activeLocation.countryCode
+  };
+  saveLocation();
+  updateLocationLabels();
+}
+
+function renderEmergencyContact() {
+  const countryCode = String(activeLocation.countryCode || '').toUpperCase();
+  const contact = EMERGENCY_CONTACTS[countryCode];
+  const requestId = ++emergencyLookupRequestId;
+
+  if (contact) {
+    showEmergencyNumber(contact.number, contact.dial || contact.number.replace(/\s+or\s+.*/, ''));
+    document.getElementById('emergencyContactText').textContent = contact.name + ': ' + contact.number + '. Use this number only for immediate emergencies. On a phone, tap Call to open the dialler.';
+    setEmergencySource('Official information: <a href="' + escapeHtml(contact.url) + '" target="_blank" rel="noopener">' + escapeHtml(contact.name) + '</a>');
+  } else if (EU_COUNTRY_CODES.indexOf(countryCode) !== -1) {
+    showEmergencyNumber('112', '112');
+    document.getElementById('emergencyContactText').textContent = 'European Union emergency number: 112. Use this number only for immediate emergencies. On a phone, tap Call to open the dialler.';
+    setEmergencySource('Official information: <a href="https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm" target="_blank" rel="noopener">European Union emergency number 112</a>');
+  } else if (/^[A-Z]{2}$/.test(countryCode)) {
+    hideEmergencyNumber();
+    document.getElementById('emergencyContactText').textContent = 'Checking the emergency number for the selected country. In immediate danger, use your phone\'s Emergency Call feature while this information loads.';
+    document.getElementById('emergencySource').textContent = 'Worldwide directory lookup in progress. Confirm all emergency instructions with local authorities.';
+    loadWorldwideEmergencyContact(countryCode, requestId);
+  } else {
+    showEmergencyLookupUnavailable();
+  }
+}
+
+function showEmergencyNumber(label, dial) {
+  const callLink = document.getElementById('emergencyCall');
+  const rawDial = String(dial || '').trim();
+  if (!/^[0-9+*#()\s-]{2,24}$/.test(rawDial)) {
+    hideEmergencyNumber();
+    return;
+  }
+  const cleanedDial = rawDial.replace(/[^0-9+*#]/g, '');
+  if (!cleanedDial) {
+    hideEmergencyNumber();
+    return;
+  }
+  document.getElementById('emergencyNumber').textContent = label;
+  callLink.href = 'tel:' + cleanedDial;
+  callLink.setAttribute('aria-label', 'Call emergency services on ' + label);
+  callLink.hidden = false;
+}
+
+function hideEmergencyNumber() {
+  document.getElementById('emergencyCall').hidden = true;
+}
+
+function setEmergencySource(html) {
+  document.getElementById('emergencySource').innerHTML = html;
+}
+
+function showEmergencyLookupUnavailable() {
+  hideEmergencyNumber();
+  document.getElementById('emergencyContactText').textContent = 'We could not verify an emergency number for this selected location. If anyone is in immediate danger, use your phone\'s Emergency Call feature or contact the local emergency service directly.';
+  document.getElementById('emergencySource').textContent = 'Check the official government or emergency-services website for this location; do not rely on an unverified number.';
+}
+
+async function getWorldwideEmergencyContact(countryCode) {
+  if (worldwideEmergencyCache[countryCode]) return worldwideEmergencyCache[countryCode];
+  const response = await fetch(WORLDWIDE_EMERGENCY_DIRECTORY + encodeURIComponent(countryCode) + '.json');
+  if (!response.ok) throw new Error('Worldwide emergency directory request failed.');
+  const contact = await response.json();
+  if (!contact || !contact.emergency || !contact.emergency.number) throw new Error('Worldwide emergency directory returned no callable number.');
+  worldwideEmergencyCache[countryCode] = contact;
+  return contact;
+}
+
+async function loadWorldwideEmergencyContact(countryCode, requestId) {
+  try {
+    const contact = await getWorldwideEmergencyContact(countryCode);
+    if (requestId !== emergencyLookupRequestId || String(activeLocation.countryCode || '').toUpperCase() !== countryCode) return;
+    const number = String(contact.emergency.number).trim();
+    showEmergencyNumber(number, number);
+    const note = contact.emergency.note ? ' ' + String(contact.emergency.note).trim() : '';
+    document.getElementById('emergencyContactText').textContent = (contact.name || 'Selected country') + ' emergency number: ' + number + '.' + note + ' Use this number only for immediate emergencies. On a phone, tap Call to open the dialler.';
+    setEmergencySource('Worldwide directory data: <a href="' + WORLDWIDE_EMERGENCY_DIRECTORY_SOURCE + '" target="_blank" rel="noopener">Emergency Numbers and Helplines API</a>. This is not an official warning service; confirm local emergency instructions when safe to do so.');
+  } catch (error) {
+    console.warn('Could not load worldwide emergency contact.', error);
+    if (requestId === emergencyLookupRequestId && String(activeLocation.countryCode || '').toUpperCase() === countryCode) showEmergencyLookupUnavailable();
+  }
+}
+
+function navigationItemForPage(page) {
+  return Array.from(document.querySelectorAll('.nav-item')).find(function (item) {
+    return item.dataset.page === page;
+  });
+}
+
+function showPage(page, element, updateAddress) {
+  const targetPage = document.getElementById(page);
+  if (!targetPage || !targetPage.classList.contains('page')) return;
+
+  document.querySelectorAll('.page').forEach(function (section) {
+    section.classList.remove('active');
+  });
+  targetPage.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    item.classList.remove('active');
+    item.removeAttribute('aria-current');
+  });
+  const activeNavigationItem = element || navigationItemForPage(page);
+  if (activeNavigationItem) {
+    activeNavigationItem.classList.add('active');
+    activeNavigationItem.setAttribute('aria-current', 'page');
+  }
+  if (updateAddress !== false && window.location.hash !== '#' + page) {
+    try {
+      window.history.replaceState(null, '', '#' + page);
+    } catch (error) {
+      window.location.hash = page;
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (page === 'radar') {
+    window.setTimeout(function () {
+      initialiseRadar();
+      if (radarMap) radarMap.invalidateSize();
+    }, 120);
+  }
+}
+
+function showPageFromAddress() {
+  const page = window.location.hash.replace(/^#/, '');
+  if (page) showPage(page, navigationItemForPage(page), false);
+}
+
+function openShelterMap() {
+  showPage('radar', document.getElementById('radarNav'));
+  window.setTimeout(findNearbyShelters, 220);
+}
+
+function renderDailyForecast(daily) {
+  const list = document.getElementById('dailyForecast');
+  const expandedDates = new Set(Array.from(list.querySelectorAll('details[open]'), function (day) {
+    return day.dataset.date;
+  }));
+  const focusedDate = document.activeElement?.closest('#dailyForecast details')?.dataset.date;
+  list.innerHTML = daily.time.map(function (date, index) {
+    const item = weatherMeta(daily.weather_code[index]);
+    const firstDate = formatDay(date, index);
+    const shortDate = formatForecastDate(date, { day: 'numeric', month: 'short' });
+    const high = forecastMetric(daily.temperature_2m_max[index], '°');
+    const low = forecastMetric(daily.temperature_2m_min[index], '°');
+    const chance = forecastMetric(daily.precipitation_probability_max?.[index], '%');
+    const facts = [
+      ['Expected precipitation', forecastMetric(daily.precipitation_sum?.[index], ' mm', 1)],
+      ['Max wind speed', forecastMetric(daily.wind_speed_10m_max?.[index], ' km/h')],
+      ['Sunrise', formatTime(daily.sunrise?.[index])],
+      ['Sunset', formatTime(daily.sunset?.[index])]
+    ];
+    return '<details class="forecast-day" data-date="' + escapeHtml(date) + '"' +
+      (expandedDates.has(date) ? ' open' : '') + '><summary class="forecast-row">' +
+      '<span class="day"><strong>' + escapeHtml(firstDate) + '</strong><small>' + escapeHtml(shortDate) + '</small></span>' +
+      '<span class="forecast-icon" aria-hidden="true">' + item.icon + '</span>' +
+      '<span class="forecast-condition">' + item.label + '</span>' +
+      '<span class="forecast-temps"><strong>' + high + ' high</strong><small>' + low + ' low</small></span>' +
+      '<span class="forecast-rain">' + (chance === '—' ? 'Peak chance —' : chance + ' peak chance') + '</span>' +
+      '</summary><div class="forecast-day-detail"><dl class="forecast-facts">' +
+      facts.map(function ([label, value]) {
+        return '<div><dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd></div>';
+      }).join('') + '</dl></div></details>';
+  }).join('');
+  if (focusedDate) {
+    const focusedDay = Array.from(list.children).find(function (day) { return day.dataset.date === focusedDate; });
+    focusedDay?.querySelector('summary')?.focus({ preventScroll: true });
+  }
+  document.getElementById('forecastLoadMessage').hidden = true;
+}
+
+function renderHourlyForecast(hourly, firstHour, rainSlice) {
+  document.getElementById('hourlyForecast').innerHTML = hourly.time
+    .slice(firstHour, firstHour + 6)
+    .map(function (time, index) {
+      const hourIndex = firstHour + index;
+      const item = weatherMeta(hourly.weather_code[hourIndex]);
+      const temperature = forecastMetric(hourly.temperature_2m[hourIndex], '°');
+      const chance = forecastMetric(rainSlice[index], '%');
+      return '<div class="hour"><span class="hour-time">' + formatTime(time) +
+        '</span><span class="hour-icon" role="img" aria-label="' + item.label + '">' + item.icon +
+        '</span><strong class="hour-temp">' + temperature +
+        '</strong><small class="hour-rain">' + chance + ' precip.</small></div>';
+    }).join('');
+
+  document.getElementById('rainTimeline').innerHTML = rainSlice.map(function (chance, index) {
+    const height = Number.isFinite(chance) ? Math.max(2, Math.round(chance * 1.2)) : 0;
+    return '<div class="rain-point"><span>' + formatTime(hourly.time[firstHour + index]) +
+      '</span><i class="rain-bar" aria-hidden="true" style="height:' + height + 'px;min-height:0"></i><b>' +
+      forecastMetric(chance, '%') + '</b></div>';
+  }).join('');
+}
+
+function renderWeather(data) {
+  const current = data.current;
+  const hourly = data.hourly;
+  const daily = data.daily;
+  const meta = weatherMeta(current.weather_code);
+  const nextHour = hourly.time.findIndex(function (time) {
+    return time >= current.time;
+  });
+  const firstHour = nextHour === -1 ? hourly.time.length : nextHour;
+  const rainSlice = hourly.precipitation_probability.slice(firstHour, firstHour + 6);
+  const knownChances = rainSlice.filter(Number.isFinite);
+  const maxRain = knownChances.length ? Math.max(...knownChances) : null;
+  const cloudCover = Number(current.cloud_cover || 0);
+  const rainLevel = maxRain >= 70 ? 'severe' : maxRain >= 40 ? 'high' : 'low';
+  const windLevel = current.wind_speed_10m >= 55 ? 'severe' : current.wind_speed_10m >= 30 ? 'moderate' : 'low';
+  const cloudLevel = cloudCover >= 80 ? 'severe' : cloudCover >= 50 ? 'high' : 'low';
+  const thunderstormActive = [95, 96, 99].indexOf(current.weather_code) !== -1;
+  const stormLevel = thunderstormActive ? 'severe' : maxRain >= 60 || current.wind_speed_10m >= 45 ? 'high' : 'low';
+
+  setText('today', formatForecastDate(current.time, { weekday: 'long', day: 'numeric', month: 'short' }));
+  setText('currentTemperature', forecastMetric(current.temperature_2m, '°'));
+  setText('currentCondition', meta.label);
+  setText('feelsLike', 'Feels like ' + round(current.apparent_temperature) + '°C');
+  setText('currentIcon', meta.icon);
+  setText('humidity', round(current.relative_humidity_2m) + '%');
+  setText('windSpeed', round(current.wind_speed_10m) + ' km/h');
+  setText('rainChance', forecastMetric(maxRain, '%'));
+  setText('uvIndex', Number(daily.uv_index_max[0]).toFixed(1));
+  setText('sunrise', formatTime(daily.sunrise[0]));
+  setText('sunset', formatTime(daily.sunset[0]));
+  setText('rainfallValue', forecastMetric(maxRain, '%'));
+  setText('stormValue', thunderstormActive ? 'Severe' : (maxRain >= 60 || current.wind_speed_10m >= 45 ? 'Likely' : (maxRain === null ? '—' : 'Low')));
+  setText('windValue', round(current.wind_speed_10m) + ' km/h');
+  setText('cloudValue', cloudCover + '%');
+  setText('warningValue', 'Forecast only');
+
+  document.getElementById('rainStat').dataset.level = rainLevel;
+  document.getElementById('stormStat').dataset.level = stormLevel;
+  document.getElementById('windStat').dataset.level = windLevel;
+  document.getElementById('cloudStat').dataset.level = cloudLevel;
+  document.getElementById('warningStat').dataset.level = 'low';
+
+  renderHourlyForecast(hourly, firstHour, rainSlice);
+  renderDailyForecast(daily);
+  setText('rainOutlook', maxRain === null
+    ? 'Hourly precipitation chances are unavailable.'
+    : 'The highest hourly chance in the next six hours is ' + maxRain + '%.');
+
+  updateMapLocationMarker();
+  renderLiveAlerts(data, maxRain);
+  renderFarmDashboard(data);
+}
+
+function readStoredList(key) {
+  try {
+    const items = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(items) ? items : [];
+  } catch (error) {
+    console.warn('Could not read saved farm data.', error);
+    return [];
+  }
+}
+
+function writeStoredList(key, items) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+    syncLocalStateToCloud();
+  } catch (error) {
+    console.warn('Could not save farm data.', error);
+  }
+}
+
+function cloudIsConfigured() {
+  return Boolean(window.mausamCloud && window.mausamCloud.isConfigured());
+}
+
+function cloudAccountIsActive() {
+  return cloudIsConfigured() && Boolean(appSession && appSession.provider === 'email');
+}
+
+function setAppStatus(state, message) {
+  const holder = document.getElementById('appStatus');
+  if (!holder) return;
+  holder.dataset.state = state;
+  setText('appStatusText', message);
+}
+
+function updateStorageMessaging() {
+  const cloudActive = cloudAccountIsActive();
+  const cloudConfigured = cloudIsConfigured();
+  const title = document.getElementById('profileStorageTitle');
+  const copy = document.getElementById('profileStorageCopy');
+  const fieldLogTitle = document.getElementById('fieldLogTitle');
+  const fieldLogNote = document.getElementById('fieldLogNote');
+
+  if (cloudActive) {
+    title.textContent = 'Private cloud data and safety';
+    copy.textContent = 'Your profile, selected location, field settings, checklist and field log are saved privately to your MAUSAM account and remain available on your signed-in devices. Field observations are not public or official warnings. Always use local authority and agriculture-extension advice for safety decisions.';
+    fieldLogTitle.textContent = 'Your private field log';
+    fieldLogNote.textContent = 'Signed-in observations sync privately to your MAUSAM account. They are not visible to other farmers and are not an official warning feed.';
+  } else if (cloudConfigured) {
+    title.textContent = 'Local data and cloud sign-in';
+    copy.textContent = 'Your current data stays on this device. Sign in using the secure email link to save it privately to your MAUSAM account. Google and guest sessions remain device-only until cloud sign-in is configured for those providers.';
+    fieldLogTitle.textContent = "This device's field log";
+    fieldLogNote.textContent = 'Observations stay on this device until you sign in with the MAUSAM email link. They are never public or an official warning feed.';
+  } else {
+    title.textContent = 'Local data and safety';
+    copy.textContent = 'Your saved profile, field settings, task list, and local field observations are stored in this browser only. When you choose Google sign-in, a short-lived Google credential is sent to MAUSAM’s Netlify verification endpoint and is not stored as a server-side profile. This prototype does not create a public farmer network or replace official weather, agriculture, or emergency advice.';
+    fieldLogTitle.textContent = "This device's field log";
+    fieldLogNote.textContent = 'This prototype stores observations only in this browser. They are not verified, sent to other farmers, or an official warning feed.';
+  }
+}
+
+function refreshAppStatus() {
+  if (!navigator.onLine) {
+    setAppStatus('offline', 'Offline: using saved data');
+  } else if (cloudAccountIsActive()) {
+    setAppStatus('ready', 'Private cloud sync ready');
+  } else if (cloudIsConfigured()) {
+    setAppStatus('local', 'Sign in by email to sync');
+  } else {
+    setAppStatus('local', 'Saved on this device');
+  }
+  updateStorageMessaging();
+}
+
+function saveLocalJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn('Could not restore MAUSAM cloud data to this device.', error);
+  }
+}
+
+function mergeCloudList(storageKey, cloudItems) {
+  const localItems = readStoredList(storageKey);
+  const merged = new Map();
+  (cloudItems || []).forEach(function (item) { merged.set(item.id, item); });
+  localItems.forEach(function (item) {
+    if (!merged.has(item.id)) merged.set(item.id, item);
+  });
+  return Array.from(merged.values()).sort(function (first, second) {
+    return String(second.createdAt || '').localeCompare(String(first.createdAt || ''));
+  });
+}
+
+function applyCloudState(data) {
+  if (!data) return;
+  if (data.profile) {
+    userProfile = {
+      name: String(data.profile.name || '').slice(0, 40),
+      role: data.profile.role || 'Farmer',
+      language: data.profile.language || 'English',
+      textSize: data.profile.textSize === 'large' ? 'large' : 'standard'
+    };
+    saveLocalJson(USER_PROFILE_STORAGE_KEY, userProfile);
+  }
+  if (data.location && data.location.name && Number.isFinite(Number(data.location.latitude)) && Number.isFinite(Number(data.location.longitude))) {
+    activeLocation = {
+      name: String(data.location.name).slice(0, 120),
+      latitude: Number(data.location.latitude),
+      longitude: Number(data.location.longitude),
+      countryCode: String(data.location.countryCode || '').slice(0, 3).toUpperCase()
+    };
+    saveLocalJson('mausam-live-location', activeLocation);
+  }
+  if (data.farmProfile) {
+    farmProfile = {
+      name: String(data.farmProfile.name || '').slice(0, 40),
+      crop: data.farmProfile.crop || 'Rice',
+      stage: data.farmProfile.stage || 'Sowing / transplanting'
+    };
+    saveLocalJson(FARM_PROFILE_STORAGE_KEY, farmProfile);
+  }
+
+  const mergedTasks = mergeCloudList(FARM_TASKS_STORAGE_KEY, data.tasks);
+  const mergedObservations = mergeCloudList(COMMUNITY_REPORTS_STORAGE_KEY, data.observations);
+  if (mergedTasks.length) saveLocalJson(FARM_TASKS_STORAGE_KEY, mergedTasks.slice(0, 30));
+  if (mergedObservations.length) saveLocalJson(COMMUNITY_REPORTS_STORAGE_KEY, mergedObservations.slice(0, 40));
+
+  initialiseFarmWorkspace();
+  updateLocationLabels();
+  if (weatherSnapshot && weatherSnapshotLocation === weatherLocationKey(activeLocation)) renderFarmDashboard(weatherSnapshot);
+  else loadWeather();
+  updateStorageMessaging();
+}
+
+function syncLocalStateToCloud() {
+  if (!cloudIsConfigured()) return;
+  if (!navigator.onLine) {
+    refreshAppStatus();
+    return;
+  }
+  if (!cloudAccountIsActive()) {
+    refreshAppStatus();
+    return;
+  }
+
+  setAppStatus('syncing', 'Saving your private data…');
+  window.mausamCloud.syncState({
+    profile: userProfile,
+    location: activeLocation,
+    farmProfile: farmProfile,
+    tasks: readStoredList(FARM_TASKS_STORAGE_KEY),
+    observations: readStoredList(COMMUNITY_REPORTS_STORAGE_KEY)
+  }).then(function (result) {
+    if (result && result.synced) setAppStatus('ready', 'Private cloud sync complete');
+  }).catch(function (error) {
+    console.warn('MAUSAM cloud sync did not complete.', error);
+    setAppStatus('offline', 'Cloud sync needs a connection');
+  });
+}
+
+function hydrateCloudState() {
+  if (!cloudAccountIsActive() || cloudHydrationPromise) return cloudHydrationPromise;
+  setAppStatus('syncing', 'Loading your private dashboard…');
+  cloudHydrationPromise = window.mausamCloud.hydrateState().then(function (result) {
+    if (result && result.hydrated) applyCloudState(result.data);
+    setText('authStatus', 'Signed in securely. Your private MAUSAM data is ready.');
+    syncLocalStateToCloud();
+  }).catch(function (error) {
+    console.warn('MAUSAM cloud data could not be restored.', error);
+    setAppStatus('offline', 'Cloud data could not load');
+  }).finally(function () {
+    cloudHydrationPromise = null;
+  });
+  return cloudHydrationPromise;
+}
+
+function initialiseCloudAuthentication() {
+  if (cloudIsConfigured()) {
+    setText('emailOptionLabel', 'Sign in with an email link');
+    setText('emailSignInButton', 'Send sign-in link');
+    setText('signInPrivacy', 'Guest preferences stay in this browser. Email sign-in can save your data to your private MAUSAM account.');
+  }
+  if (!cloudIsConfigured()) {
+    refreshAppStatus();
+    return;
+  }
+  window.mausamCloud.onAuthChange(function (user) {
+    if (!user || appSession?.provider === 'guest') {
+      refreshAppStatus();
+      return;
+    }
+    const metadata = user.user_metadata || {};
+    completeSignIn({
+      displayName: metadata.display_name || sessionNameFromEmail(user.email),
+      email: user.email || '',
+      provider: 'email'
+    }, { skipCloudSync: true });
+    hydrateCloudState();
+  });
+}
+
+function restoreFarmProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FARM_PROFILE_STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      return {
+        name: typeof saved.name === 'string' ? saved.name.slice(0, 40) : '',
+        crop: typeof saved.crop === 'string' ? saved.crop : 'Rice',
+        stage: typeof saved.stage === 'string' ? saved.stage : 'Sowing / transplanting'
+      };
+    }
+  } catch (error) {
+    console.warn('Could not restore farm profile.', error);
+  }
+  return { name: '', crop: 'Rice', stage: 'Sowing / transplanting' };
+}
+
+function restoreAppSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(APP_SESSION_STORAGE_KEY));
+    if (saved && typeof saved === 'object' && typeof saved.displayName === 'string' && saved.displayName.trim()) {
+      return {
+        displayName: saved.displayName.trim().slice(0, 40),
+        email: typeof saved.email === 'string' ? saved.email.slice(0, 120) : '',
+        provider: saved.provider === 'guest' || saved.provider === 'apple' || saved.provider === 'google' ? saved.provider : 'email'
+      };
+    }
+  } catch (error) {
+    console.warn('Could not restore the local app session.', error);
+  }
+  return null;
+}
+
+function sessionNameFromEmail(email) {
+  const firstPart = String(email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+  return firstPart ? firstPart.replace(/\b\w/g, function (letter) { return letter.toUpperCase(); }) : 'Weather explorer';
+}
+
+function updateAuthUI() {
+  const signedIn = Boolean(appSession);
+  const authScreen = document.getElementById('authScreen');
+  const accountButton = document.getElementById('accountButton');
+  authScreen.hidden = signedIn;
+  document.body.classList.toggle('auth-open', !signedIn);
+  document.querySelectorAll('.dashboard-header, .dashboard-main, .bottom-nav, .dashboard-footer').forEach(function (element) {
+    element.inert = !signedIn;
+  });
+  accountButton.classList.toggle('is-visible', signedIn);
+
+  if (signedIn) {
+    const name = appSession.displayName;
+    setText('accountName', name);
+    setText('accountInitial', name.charAt(0).toUpperCase());
+    setText('headerSignOutButton', appSession.provider === 'guest' ? 'Sign in' : 'Log out');
+  } else {
+    closeAccountMenu();
+  }
+}
+
+function closeAccountMenu() {
+  const menu = document.getElementById('accountMenu');
+  const button = document.getElementById('accountButton');
+  menu.hidden = true;
+  button.setAttribute('aria-expanded', 'false');
+}
+
+function toggleAccountMenu() {
+  const menu = document.getElementById('accountMenu');
+  const isOpen = !menu.hidden;
+  menu.hidden = isOpen;
+  document.getElementById('accountButton').setAttribute('aria-expanded', String(!isOpen));
+}
+
+function persistAppSession() {
+  try {
+    localStorage.setItem(APP_SESSION_STORAGE_KEY, JSON.stringify(appSession));
+  } catch (error) {
+    console.warn('Could not save the local app session.', error);
+  }
+}
+
+function completeSignIn(details, options) {
+  authRevision += 1;
+  const displayName = String(details.displayName || 'Weather explorer').trim().slice(0, 40) || 'Weather explorer';
+  appSession = {
+    displayName: displayName,
+    email: String(details.email || '').trim().slice(0, 120),
+    provider: details.provider === 'guest' || details.provider === 'apple' || details.provider === 'google' ? details.provider : 'email'
+  };
+  persistAppSession();
+
+  if (!userProfile.name) {
+    userProfile.name = displayName;
+    try {
+      localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+    } catch (error) {
+      console.warn('Could not connect the local profile to the app session.', error);
+    }
+  }
+  renderUserProfile();
+  updateAuthUI();
+  updateStorageMessaging();
+  if (options && options.skipCloudSync) refreshAppStatus();
+  else syncLocalStateToCloud();
+}
+
+function submitEmailSignIn(event) {
+  event.preventDefault();
+  const emailInput = document.getElementById('authEmail');
+  const nameInput = document.getElementById('authName');
+  const status = document.getElementById('authStatus');
+  const email = emailInput.value.trim();
+
+  if (!email || !emailInput.checkValidity()) {
+    status.textContent = 'Enter a valid email address to continue.';
+    emailInput.focus();
+    return;
+  }
+
+  if (window.mausamCloud && window.mausamCloud.isConfigured()) {
+    const displayName = nameInput.value.trim() || sessionNameFromEmail(email);
+    status.textContent = 'Sending your secure MAUSAM sign-in link…';
+    window.mausamCloud.sendMagicLink(email, displayName).then(function () {
+      status.textContent = 'Check your email and open the MAUSAM sign-in link to continue and save your data privately.';
+    }).catch(function (error) {
+      console.warn('MAUSAM cloud sign-in could not start.', error);
+      status.textContent = error.message || 'The secure sign-in link could not be sent. Please try again.';
+    });
+    return;
+  }
+
+  completeSignIn({
+    displayName: nameInput.value.trim() || sessionNameFromEmail(email),
+    email: email,
+    provider: 'email'
+  });
+}
+
+async function verifyGoogleCredential(response) {
+  const status = document.getElementById('authStatus');
+  if (!response || !response.credential) {
+    status.textContent = 'Google did not return a sign-in credential. Please try again.';
+    return;
+  }
+
+  if (appSession) return;
+  const startedAtRevision = authRevision;
+  status.textContent = 'Verifying your Google sign-in…';
+  try {
+    const verification = await fetch(GOOGLE_AUTH_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const account = await verification.json().catch(function () { return {}; });
+    if (!verification.ok || !account.id) {
+      throw new Error(account.error || 'Google sign-in could not be verified by the server.');
+    }
+    if (authRevision !== startedAtRevision) return;
+
+    completeSignIn({
+      displayName: account.name || sessionNameFromEmail(account.email),
+      email: account.email || '',
+      provider: 'google'
+    });
+  } catch (error) {
+    console.warn('Google sign-in verification failed.', error);
+    if (authRevision === startedAtRevision) {
+      status.textContent = error.message || 'Google sign-in is unavailable right now.';
+    }
+  }
+}
+
+function loadGoogleIdentity() {
+  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+  return new Promise(function (resolve, reject) {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    const timer = window.setTimeout(function () {
+      script.remove();
+      reject(new Error('Google Identity Services timed out.'));
+    }, 8000);
+    script.addEventListener('load', function () {
+      window.clearTimeout(timer);
+      if (window.google?.accounts?.id) resolve(window.google.accounts.id);
+      else reject(new Error('Google Identity Services did not initialise.'));
+    }, { once: true });
+    script.addEventListener('error', function () {
+      window.clearTimeout(timer);
+      script.remove();
+      reject(new Error('Google Identity Services could not load.'));
+    }, { once: true });
+    document.head.appendChild(script);
+  });
+}
+
+function initialiseGoogleSignIn() {
+  const googleButton = document.getElementById('googleSignIn');
+  const status = document.getElementById('authStatus');
+
+  if (window.location.protocol === 'file:') {
+    status.textContent = 'Open the Netlify site to sign in with Google. Guest access works in this local file.';
+    return;
+  }
+  if (googleSignInSetup) return;
+  status.textContent = 'Checking Google sign-in…';
+  const controller = new AbortController();
+  const timer = window.setTimeout(function () { controller.abort(); }, 6000);
+  let serverReady = false;
+  googleSignInSetup = fetch(GOOGLE_AUTH_ENDPOINT, {
+    cache: 'no-store',
+    signal: controller.signal
+  }).then(async function (result) {
+    if (!result.ok) throw new Error('Google verification service is unavailable.');
+    const settings = await result.json();
+    if (typeof settings.clientId !== 'string' || !/^[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(settings.clientId)) {
+      throw new Error('Google verification service has no valid client ID.');
+    }
+    serverReady = true;
+    window.clearTimeout(timer);
+    const identity = await loadGoogleIdentity();
+    identity.initialize({
+      client_id: settings.clientId,
+      callback: verifyGoogleCredential,
+      auto_select: false
+    });
+    googleButton.hidden = false;
+    identity.renderButton(googleButton, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: 'continue_with',
+      width: Math.min(400, googleButton.clientWidth || 260),
+      click_listener: function () {
+        status.textContent = 'Follow the instructions in the Google sign-in window.';
+      }
+    });
+    if (status.textContent === 'Checking Google sign-in…') status.textContent = '';
+  }).catch(function (error) {
+    console.warn('Google sign-in setup could not finish.', error);
+    googleButton.hidden = true;
+    if (status.textContent === 'Checking Google sign-in…') {
+      status.textContent = serverReady
+        ? 'Google sign-in could not load. You can still open the dashboard as a guest.'
+        : 'Google sign-in needs the hosted Netlify function. You can still open the dashboard as a guest.';
+    }
+    googleSignInSetup = null;
+  }).finally(function () {
+    window.clearTimeout(timer);
+  });
+}
+
+function startGuestSession(event) {
+  completeSignIn({ displayName: 'Guest', provider: 'guest' }, { skipCloudSync: true });
+  if (event) {
+    const heading = document.querySelector('.page.active h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }
+}
+
+function signOutOfApp() {
+  const wasCloudAccount = cloudAccountIsActive();
+  authRevision += 1;
+  if (appSession && appSession.provider === 'google' && window.google && window.google.accounts && window.google.accounts.id) {
+    window.google.accounts.id.disableAutoSelect();
+  }
+  appSession = null;
+  try {
+    localStorage.removeItem(APP_SESSION_STORAGE_KEY);
+  } catch (error) {
+    console.warn('Could not clear the local app session.', error);
+  }
+  if (wasCloudAccount) {
+    window.mausamCloud.signOut().catch(function (error) {
+      console.warn('Could not end the MAUSAM cloud session.', error);
+    });
+  }
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authName').value = userProfile.name || '';
+  setText('authStatus', '');
+  updateAuthUI();
+  refreshAppStatus();
+  initialiseGoogleSignIn();
+  document.getElementById('guestSignIn').focus();
+}
+
+function initialiseAuthentication() {
+  document.getElementById('signInForm').addEventListener('submit', submitEmailSignIn);
+  document.getElementById('guestSignIn').addEventListener('click', startGuestSession);
+  document.getElementById('signOutButton').addEventListener('click', signOutOfApp);
+  document.getElementById('headerSignOutButton').addEventListener('click', signOutOfApp);
+  document.getElementById('accountButton').addEventListener('click', toggleAccountMenu);
+  document.getElementById('openProfileButton').addEventListener('click', function () {
+    closeAccountMenu();
+    showPage('profile', document.getElementById('profileNav'));
+  });
+  document.addEventListener('click', function (event) {
+    if (!document.querySelector('.account-menu-wrap').contains(event.target)) closeAccountMenu();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeAccountMenu();
+  });
+  document.getElementById('authName').value = userProfile.name;
+  const entry = new URL(window.location.href);
+  const wantsSignIn = entry.searchParams.get('signin') === '1';
+  const wantsGuest = entry.searchParams.get('guest') === '1';
+  if (wantsSignIn || wantsGuest) {
+    entry.searchParams.delete('signin');
+    entry.searchParams.delete('guest');
+    try {
+      window.history.replaceState(null, '', entry.href);
+    } catch (error) {
+      // File URLs can disallow history updates.
+    }
+  }
+  if (wantsSignIn && appSession?.provider === 'guest') {
+    signOutOfApp();
+    return;
+  }
+  if (wantsGuest && !wantsSignIn && !appSession) startGuestSession();
+  updateAuthUI();
+  if (!appSession) initialiseGoogleSignIn();
+}
+
+function restoreUserProfile() {
+  const allowedRoles = ['Farmer', 'Farmer group member', 'Extension worker', 'Student / learner'];
+  const allowedLanguages = ['English', 'Tamil', 'Hindi', 'Telugu'];
+  try {
+    const saved = JSON.parse(localStorage.getItem(USER_PROFILE_STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      return {
+        name: typeof saved.name === 'string' ? saved.name.slice(0, 40) : '',
+        role: allowedRoles.indexOf(saved.role) !== -1 ? saved.role : 'Farmer',
+        language: allowedLanguages.indexOf(saved.language) !== -1 ? saved.language : 'English',
+        textSize: saved.textSize === 'large' ? 'large' : 'standard'
+      };
+    }
+  } catch (error) {
+    console.warn('Could not restore user profile.', error);
+  }
+  return { name: '', role: 'Farmer', language: 'English', textSize: 'standard' };
+}
+
+function renderUserProfile() {
+  document.getElementById('profileName').value = userProfile.name;
+  document.getElementById('profileRole').value = userProfile.role;
+  document.getElementById('profileLanguage').value = userProfile.language;
+  document.getElementById('profileTextSize').value = userProfile.textSize;
+  document.body.dataset.textSize = userProfile.textSize;
+
+  const title = userProfile.name ? userProfile.name + "'s farm profile" : 'Your farm profile';
+  const cloudEnabled = cloudAccountIsActive();
+  const detail = userProfile.name
+    ? userProfile.role + ' · ' + userProfile.language + ' preference · ' + (cloudEnabled ? 'private cloud sync enabled' : 'saved on this device')
+    : 'Set a few local preferences for this device.';
+  setText('profileHeading', title);
+  setText('profileSubheading', detail);
+}
+
+function saveUserProfile() {
+  userProfile = {
+    name: document.getElementById('profileName').value.trim().replace(/\s+/g, ' ').slice(0, 40),
+    role: document.getElementById('profileRole').value,
+    language: document.getElementById('profileLanguage').value,
+    textSize: document.getElementById('profileTextSize').value
+  };
+  try {
+    localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+    const syncing = window.mausamCloud && window.mausamCloud.isConfigured() && appSession && appSession.provider === 'email';
+    setText('profileSaveStatus', syncing ? 'Profile saved locally and syncing privately to your MAUSAM account.' : 'Profile saved on this device. Nothing was sent to a server.');
+  } catch (error) {
+    console.warn('Could not save user profile.', error);
+    setText('profileSaveStatus', 'Profile is active for this visit but could not be saved.');
+  }
+  renderUserProfile();
+  syncLocalStateToCloud();
+}
+
+function maxForecast(values) {
+  const numeric = (values || []).map(Number).filter(Number.isFinite);
+  return numeric.length ? Math.max.apply(null, numeric) : 0;
+}
+
+function sumForecast(values) {
+  return (values || []).reduce(function (total, value) {
+    const numeric = Number(value);
+    return total + (Number.isFinite(numeric) ? numeric : 0);
+  }, 0);
+}
+
+function formatMillimetres(value) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? (Math.round(numeric * 10) / 10) + ' mm' : 'Unavailable';
+}
+
+function farmDecisionCard(label, title, text, status) {
+  const statusText = status === 'go' ? 'Suitable window' : status === 'wait' ? 'Wait and review' : 'Avoid for now';
+  return '<article class="decision-card" data-status="' + status + '"><div class="decision-kicker">' +
+    escapeHtml(label) + '</div><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(text) +
+    '</p><span class="decision-status">' + statusText + '</span></article>';
+}
+
+function cropStageGuidance(crop, stage) {
+  const notes = {
+    Rice: {
+      'Sowing / transplanting': 'For rice establishment, check nursery or field water depth and drainage after heavy rain. Avoid working saturated soil if bunds are unstable.',
+      'Vegetative growth': 'Keep water and nutrient decisions tied to your field condition. After prolonged wetness, inspect low patches and drains before entering the field.',
+      'Flowering / fruiting': 'At reproductive stages, protect the crop from moisture stress and lodging. Check local advice before any nutrient or crop-protection application.',
+      'Maturity / harvest': 'For harvest planning, use the driest available weather window and protect cut grain from unexpected showers.'
+    },
+    Wheat: {
+      'Sowing / transplanting': 'For wheat establishment, prepare a fine but workable seedbed. Avoid sowing into standing water or immediately before a high-rainfall period.',
+      'Vegetative growth': 'Scout for uneven emergence and standing water. Irrigate only after checking soil near the active root zone, not from the forecast alone.',
+      'Flowering / fruiting': 'At heading and grain fill, avoid moisture stress and delay any field pass when wind or rain could reduce application quality.',
+      'Maturity / harvest': 'Plan harvest and drying around a dry window. Check grain moisture and local procurement guidance before cutting.'
+    },
+    Cotton: {
+      'Sowing / transplanting': 'For cotton establishment, wait for workable soil and reliable moisture. Strong rain can crust soil or wash seed in exposed patches.',
+      'Vegetative growth': 'Walk the field after rain to check drainage, weeds and early pest signs. Do not schedule a spray only from this weather signal.',
+      'Flowering / fruiting': 'Flowering cotton benefits from stable moisture. Heat and rain can both change pest pressure, so scout first and follow local thresholds.',
+      'Maturity / harvest': 'Use a dry harvest window where possible. Keep picked cotton protected from rain and avoid contaminating lint with wet soil.'
+    },
+    Sugarcane: {
+      'Sowing / transplanting': 'For cane planting, make sure furrows can drain. Avoid planting when heavy rain may erode or fill furrows.',
+      'Vegetative growth': 'Check irrigation channels and earthing-up after rain. Field observation is more useful than a surface moisture value alone for this deep-rooted crop.',
+      'Flowering / fruiting': 'Monitor drainage and lodging risk in wet, windy weather. Use locally recommended crop-protection decisions only after scouting.',
+      'Maturity / harvest': 'Keep harvest logistics ready for dry access. Wet roads and waterlogged rows can delay cutting and transport.'
+    },
+    Vegetables: {
+      'Sowing / transplanting': 'Tender seedlings need moisture without waterlogging. Check beds, mulch and drainage after each significant shower.',
+      'Vegetative growth': 'High humidity and leaf wetness can increase disease pressure. Scout plants and use local, crop-specific advice before treatment.',
+      'Flowering / fruiting': 'Avoid water stress and protect flowers or fruit from standing water. Harvest early in the day only when produce can be handled dry.',
+      'Maturity / harvest': 'Choose a dry harvest period and cool produce quickly. Avoid packing wet leaves or fruit.'
+    },
+    Other: {
+      'Sowing / transplanting': 'Use a workable seedbed and account for forecast rain, but confirm soil moisture and drainage in the field before sowing.',
+      'Vegetative growth': 'Check crop condition, drains and soil moisture before irrigation or a field operation.',
+      'Flowering / fruiting': 'At sensitive growth stages, scout the field and avoid weather-sensitive operations in rain or strong wind.',
+      'Maturity / harvest': 'Use the driest practical weather window and protect harvested produce from rain.'
+    }
+  };
+  return (notes[crop] || notes.Other)[stage] || notes.Other['Vegetative growth'];
+}
+
+function renderFarmDashboard(data) {
+  const current = data && data.current;
+  const hourly = data && data.hourly;
+  if (!current || !hourly) return;
+
+  const firstHour = Math.max(0, hourly.time.findIndex(function (time) {
+    return time >= current.time;
+  }));
+  const nextSixRainChance = maxForecast(hourly.precipitation_probability.slice(firstHour, firstHour + 6));
+  const nextDayRain = sumForecast((hourly.precipitation || []).slice(firstHour, firstHour + 24));
+  const nextDayEvaporation = sumForecast((hourly.evapotranspiration || []).slice(firstHour, firstHour + 24));
+  const soilMoisture = Number((hourly.soil_moisture_0_to_1cm || [])[firstHour]);
+  const humidity = Number((hourly.relative_humidity_2m || [])[firstHour] || current.relative_humidity_2m);
+  const wind = Number(current.wind_speed_10m);
+  const temperature = Number(current.temperature_2m);
+  const storm = [95, 96, 99].indexOf(Number(current.weather_code)) !== -1;
+  const profile = farmProfile;
+  const cropLabel = profile.crop === 'Rice' ? 'rice / paddy' : profile.crop.toLowerCase();
+  const fieldLabel = profile.name ? profile.name + ' — ' : '';
+
+  let irrigation;
+  if (storm || nextDayRain >= 5 || nextSixRainChance >= 65) {
+    irrigation = { status: 'wait', title: 'Hold routine irrigation', text: 'Rain is likely or forecast in useful volume. Check drains and field water before adding water to ' + cropLabel + '.' };
+  } else if (Number.isFinite(soilMoisture) && soilMoisture < 0.16) {
+    irrigation = { status: 'wait', title: 'Inspect soil; irrigation may be needed', text: 'The modelled surface indicator is low and only ' + formatMillimetres(nextDayRain) + ' is forecast. Check root-zone moisture, then irrigate according to your crop plan.' };
+  } else {
+    irrigation = { status: 'go', title: 'Check before watering', text: 'No strong rain signal is showing. Confirm soil moisture and crop need before irrigating; forecast alone cannot set the amount.' };
+  }
+
+  let spraying;
+  if (storm || wind > 25) {
+    spraying = { status: 'avoid', title: 'Do not spray now', text: storm ? 'Thunderstorm conditions make spraying unsafe and ineffective.' : 'Wind is around ' + round(wind) + ' km/h, increasing drift risk.' };
+  } else if (nextSixRainChance >= 35 || nextDayRain >= 2) {
+    spraying = { status: 'wait', title: 'Wait for a drier window', text: 'Rain could wash off a treatment. Recheck the next six hours and follow the product label plus local advice.' };
+  } else {
+    spraying = { status: 'go', title: 'Potential spray window', text: 'Low near-term rain chance and moderate wind create a better window. Check label limits, crop stage, wind at the field and local recommendations first.' };
+  }
+
+  let fieldwork;
+  if (storm || wind > 35) {
+    fieldwork = { status: 'avoid', title: 'Keep workers out of exposed areas', text: 'Storm or strong-wind conditions can be unsafe. Secure equipment and wait for conditions to improve.' };
+  } else if (nextSixRainChance >= 60 || nextDayRain >= 4) {
+    fieldwork = { status: 'wait', title: 'Plan for wet access', text: 'Rain may make soil and farm tracks unsafe or unworkable. Prioritise drainage checks and delay heavy machinery where possible.' };
+  } else if (temperature >= 38) {
+    fieldwork = { status: 'wait', title: 'Use cooler work hours', text: 'Heat can raise worker and crop stress. Shift strenuous jobs to early morning or late afternoon, with water and rest breaks.' };
+  } else {
+    fieldwork = { status: 'go', title: 'Fieldwork looks more practical', text: 'No major rain, wind or heat signal is active. Still assess ground conditions before moving people or machinery.' };
+  }
+
+  let scouting;
+  if ((humidity >= 80 && nextDayRain >= 1) || (humidity >= 75 && temperature >= 20 && temperature <= 33)) {
+    scouting = { status: 'wait', title: 'Prioritise a crop walk', text: 'Warm, humid or wet conditions can favour some pests and diseases. Look for symptoms before choosing any control method.' };
+  } else {
+    scouting = { status: 'go', title: 'Keep regular scouting', text: 'No weather-only disease warning is triggered. Continue routine checks; actual symptoms and local thresholds decide action.' };
+  }
+
+  document.getElementById('farmDecisions').innerHTML = [
+    farmDecisionCard('Water', irrigation.title, irrigation.text, irrigation.status),
+    farmDecisionCard('Crop protection', spraying.title, spraying.text, spraying.status),
+    farmDecisionCard('Field work', fieldwork.title, fieldwork.text, fieldwork.status),
+    farmDecisionCard('Crop scouting', scouting.title, scouting.text, scouting.status)
+  ].join('');
+
+  setText('farmSummary', fieldLabel + profile.crop + ' at ' + profile.stage.toLowerCase() + '. Current temperature is ' + round(temperature) + '°C; rain chance peaks at ' + nextSixRainChance + '% in the next six hours.');
+  setText('farmUpdated', 'Forecast ' + formatTime(current.time));
+  setText('farmRainfall', formatMillimetres(nextDayRain));
+  setText('farmSoil', Number.isFinite(soilMoisture) ? Math.round(soilMoisture * 100) + '%' : 'Unavailable');
+  setText('farmEvapo', formatMillimetres(nextDayEvaporation));
+  setText('cropGuidance', cropStageGuidance(profile.crop, profile.stage));
+}
+
+function saveFarmProfile() {
+  farmProfile = {
+    name: document.getElementById('farmName').value.trim(),
+    crop: document.getElementById('crop').value,
+    stage: document.getElementById('cropStage').value
+  };
+  try {
+    localStorage.setItem(FARM_PROFILE_STORAGE_KEY, JSON.stringify(farmProfile));
+    const syncing = window.mausamCloud && window.mausamCloud.isConfigured() && appSession && appSession.provider === 'email';
+    setText('farmProfileStatus', syncing ? 'Field settings saved locally and syncing privately.' : 'Field settings saved on this device.');
+  } catch (error) {
+    console.warn('Could not save farm profile.', error);
+    setText('farmProfileStatus', 'Settings are active for this visit but could not be saved.');
+  }
+  syncLocalStateToCloud();
+  if (weatherSnapshot) renderFarmDashboard(weatherSnapshot);
+}
+
+function renderFarmTasks() {
+  const holder = document.getElementById('farmTasks');
+  const tasks = readStoredList(FARM_TASKS_STORAGE_KEY);
+  holder.replaceChildren();
+  if (!tasks.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'No field tasks yet. Add a small, practical next step.';
+    holder.appendChild(empty);
+    return;
+  }
+  tasks.forEach(function (task) {
+    const row = document.createElement('div');
+    row.className = 'farm-task-row' + (task.done ? ' done' : '');
+    const label = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = Boolean(task.done);
+    check.addEventListener('change', function () {
+      const updated = readStoredList(FARM_TASKS_STORAGE_KEY).map(function (item) {
+        return item.id === task.id ? Object.assign({}, item, { done: check.checked }) : item;
+      });
+      writeStoredList(FARM_TASKS_STORAGE_KEY, updated);
+      renderFarmTasks();
+    });
+    const text = document.createElement('span');
+    text.textContent = task.text;
+    label.appendChild(check);
+    label.appendChild(text);
+    row.appendChild(label);
+    holder.appendChild(row);
+  });
+}
+
+function addFarmTask() {
+  const input = document.getElementById('farmTaskInput');
+  const text = input.value.trim().replace(/\s+/g, ' ');
+  if (!text) {
+    input.focus();
+    return;
+  }
+  const tasks = readStoredList(FARM_TASKS_STORAGE_KEY);
+  tasks.unshift({ id: Date.now() + '-' + Math.random().toString(16).slice(2), text: text.slice(0, 110), done: false });
+  writeStoredList(FARM_TASKS_STORAGE_KEY, tasks.slice(0, 30));
+  input.value = '';
+  renderFarmTasks();
+}
+
+function renderCommunityReports() {
+  const holder = document.getElementById('reports');
+  const reports = readStoredList(COMMUNITY_REPORTS_STORAGE_KEY);
+  holder.replaceChildren();
+  if (!reports.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'No local observations have been saved on this device yet.';
+    holder.appendChild(empty);
+    return;
+  }
+  reports.forEach(function (report) {
+    const row = document.createElement('article');
+    row.className = 'community-report';
+    const body = document.createElement('div');
+    const chip = document.createElement('span');
+    chip.className = 'report-chip';
+    chip.textContent = report.type;
+    const text = document.createElement('strong');
+    text.textContent = report.text;
+    const details = document.createElement('small');
+    const when = new Date(report.createdAt);
+    details.textContent = (report.area || activeLocation.name) + ' · ' + (Number.isNaN(when.getTime()) ? 'Saved recently' : when.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }));
+    body.appendChild(chip);
+    body.appendChild(text);
+    body.appendChild(details);
+    const helpful = document.createElement('button');
+    helpful.className = 'helpful-button';
+    helpful.type = 'button';
+    helpful.textContent = 'Helpful ' + (Number(report.helpful) || 0);
+    helpful.addEventListener('click', function () {
+      const updated = readStoredList(COMMUNITY_REPORTS_STORAGE_KEY).map(function (item) {
+        return item.id === report.id ? Object.assign({}, item, { helpful: (Number(item.helpful) || 0) + 1 }) : item;
+      });
+      writeStoredList(COMMUNITY_REPORTS_STORAGE_KEY, updated);
+      renderCommunityReports();
+    });
+    row.appendChild(body);
+    row.appendChild(helpful);
+    holder.appendChild(row);
+  });
+}
+
+function submitReport() {
+  const textInput = document.getElementById('reportText');
+  const status = document.getElementById('reportResult');
+  const text = textInput.value.trim().replace(/\s+/g, ' ');
+  if (text.length < 8) {
+    status.textContent = 'Add a short observation with at least a few useful details.';
+    textInput.focus();
+    return;
+  }
+  if (/\b(?:\d[\s-]?){10,}\b/.test(text)) {
+    status.textContent = 'Remove phone numbers or other personal contact details before saving.';
+    return;
+  }
+  const areaInput = document.getElementById('reportArea');
+  const reports = readStoredList(COMMUNITY_REPORTS_STORAGE_KEY);
+  reports.unshift({
+    id: Date.now() + '-' + Math.random().toString(16).slice(2),
+    type: document.getElementById('reportType').value,
+    area: areaInput.value.trim().slice(0, 60) || activeLocation.name,
+    text: text.slice(0, 280),
+    helpful: 0,
+    createdAt: new Date().toISOString()
+  });
+  writeStoredList(COMMUNITY_REPORTS_STORAGE_KEY, reports.slice(0, 40));
+  textInput.value = '';
+  areaInput.value = '';
+  status.textContent = cloudAccountIsActive()
+    ? 'Observation saved locally and syncing to your private field log.'
+    : 'Observation saved in this device-only field log.';
+  renderCommunityReports();
+}
+
+function initialiseFarmWorkspace() {
+  document.getElementById('farmName').value = farmProfile.name;
+  document.getElementById('crop').value = farmProfile.crop;
+  document.getElementById('cropStage').value = farmProfile.stage;
+  setText('cropGuidance', cropStageGuidance(farmProfile.crop, farmProfile.stage));
+  renderUserProfile();
+  renderFarmTasks();
+  renderCommunityReports();
+}
+
+function aqiLabel(value) {
+  if (value <= 50) return 'Good';
+  if (value <= 100) return 'Moderate';
+  if (value <= 150) return 'Unhealthy for sensitive groups';
+  if (value <= 200) return 'Unhealthy';
+  if (value <= 300) return 'Very unhealthy';
+  return 'Hazardous';
+}
+
+function renderAirQuality(result) {
+  if (result.status !== 'fulfilled' || !result.value.current || result.value.current.us_aqi == null) {
+    setText('airQuality', 'Unavailable');
+    return;
+  }
+  const aqi = round(result.value.current.us_aqi);
+  setText('airQuality', aqiLabel(aqi) + ' · AQI ' + aqi);
+}
+
+function buildAlerts(data, maxRain) {
+  const alerts = [];
+  const current = data.current;
+  const temperature = Number(current.temperature_2m);
+  const windSpeed = Number(current.wind_speed_10m);
+  const uvIndex = data.daily && data.daily.uv_index_max ? Number(data.daily.uv_index_max[0]) : 0;
+  const stormCode = Number(current.weather_code);
+
+  if (maxRain >= 60) {
+    alerts.push({
+      type: 'Rain', icon: '🌧️', level: 'Forecast signal', urgency: 'advisory', timing: 'Next 6 hours',
+      title: 'Rain is likely',
+      body: 'The forecast rain probability peaks at ' + maxRain + '% in the next six hours. This indicates the chance of precipitation, not how much rain will fall.',
+      action: 'Allow extra travel time, carry rain protection, and never drive or walk through floodwater.'
+    });
+  }
+  if (windSpeed >= 45) {
+    alerts.push({
+      type: 'Wind', icon: '💨', level: windSpeed >= 65 ? 'High' : 'Advisory',
+      urgency: windSpeed >= 65 ? 'severe' : 'advisory', timing: 'Current',
+      title: 'Strong winds',
+      body: 'Current sustained wind is about ' + round(windSpeed) + ' km/h. Gusts can be stronger than this reported value.',
+      action: 'Secure loose outdoor items and stay clear of trees, scaffolding, and other unstable structures.'
+    });
+  }
+  if (temperature >= 38) {
+    alerts.push({
+      type: 'Heat', icon: '🌡️', level: temperature >= 42 ? 'High' : 'Advisory',
+      urgency: temperature >= 42 ? 'severe' : 'advisory', timing: 'Current',
+      title: 'High temperatures',
+      body: 'The current air temperature is ' + round(temperature) + '°C. Direct sun and humidity can make it feel hotter.',
+      action: 'Drink water regularly, take breaks in shade or air-conditioning, and check on people more vulnerable to heat.'
+    });
+  }
+  if (temperature <= 5) {
+    alerts.push({
+      type: 'Cold', icon: '🥶', level: temperature <= 0 ? 'High' : 'Advisory',
+      urgency: temperature <= 0 ? 'severe' : 'advisory', timing: 'Current',
+      title: 'Low temperatures',
+      body: 'The current air temperature is ' + round(temperature) + '°C. Wind chill and local exposure can increase cold stress.',
+      action: 'Dress in warm layers, limit prolonged exposure, and protect people, pets, and vulnerable pipes from the cold.'
+    });
+  }
+  if ([95, 96, 99].indexOf(stormCode) !== -1) {
+    alerts.push({
+      type: 'Thunderstorm', icon: '⛈️', level: stormCode === 99 ? 'High' : 'Advisory',
+      urgency: stormCode === 99 ? 'severe' : 'advisory', timing: 'Current forecast',
+      title: stormCode === 96 || stormCode === 99 ? 'Thunderstorm with possible hail' : 'Thunderstorm conditions',
+      body: 'The current forecast reports thunderstorm conditions. This app does not detect lightning strikes or confirm a severe-weather warning.',
+      action: 'Move indoors and away from windows; avoid open areas, isolated trees, and contact with wired electrical equipment.'
+    });
+  }
+  if (uvIndex >= 8) {
+    alerts.push({
+      type: 'UV', icon: '☀️', level: uvIndex >= 11 ? 'High' : 'Advisory',
+      urgency: uvIndex >= 11 ? 'severe' : 'advisory', timing: 'Today',
+      title: 'High UV exposure',
+      body: "Today's forecast maximum UV index is " + uvIndex.toFixed(1) + '. UV can be high even when it is cool or cloudy.',
+      action: 'Seek shade around midday, wear protective clothing and sunglasses, and use broad-spectrum sunscreen.'
+    });
+  }
+  return alerts;
+}
+
+function renderLiveAlerts(data, maxRain) {
+  const alerts = buildAlerts(data, maxRain);
+  const liveAlerts = document.getElementById('liveAlerts');
+  const locationName = activeLocation && activeLocation.name ? activeLocation.name : 'this location';
+  setText('alertCount', String(alerts.length));
+
+  if (!alerts.length) {
+    liveAlerts.innerHTML = '<div class="alert green"><div class="alert-topline"><span class="alert-badge">Forecast check</span><span class="alert-time">Updated ' + escapeHtml(formatTime(data.current.time)) + '</span></div><h3>No monitored thresholds reached</h3><p>The forecast did not reach the display thresholds for ' + escapeHtml(locationName) + '.</p><p class="alert-action">Check official local warnings for safety decisions.</p></div>';
+    return;
+  }
+  liveAlerts.innerHTML = alerts.map(function (alert) {
+    return '<article class="alert' + (alert.urgency === 'severe' ? ' red' : '') + '"><div class="alert-topline"><span class="alert-badge">' + escapeHtml(alert.level) + '</span><span class="alert-time">' + escapeHtml(alert.type) + ' · ' + escapeHtml(alert.timing) + '</span></div><h3>' + alert.icon + ' ' + escapeHtml(alert.title) + '</h3><p>' + escapeHtml(alert.body) + '</p><p class="alert-action"><strong>What to do:</strong> ' + escapeHtml(alert.action) + '</p></article>';
+  }).join('');
+  notifyForAlerts(alerts);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (character) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+  });
+}
+
+function notifyForAlerts(alerts) {
+  if (!alerts.length || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const alert = alerts[0];
+  const key = activeLocation.name + '|' + alert.title + '|' + new Date().toDateString();
+  try {
+    if (localStorage.getItem('mausam-last-notification') === key) return;
+    new Notification('Mausam: ' + alert.title, { body: alert.body });
+    localStorage.setItem('mausam-last-notification', key);
+  } catch (error) {
+    console.warn('Browser notification unavailable.', error);
+  }
+}
+
+function setWeatherState(state, status, forecastMessage = '') {
+  document.getElementById('currentWeather').dataset.weatherState = state;
+  const refresh = document.getElementById('refreshWeather');
+  refresh.setAttribute('aria-disabled', String(state === 'loading'));
+  refresh.textContent = state === 'loading' ? 'Refreshing…' : 'Refresh weather';
+  setText('weatherUpdated', status);
+  const forecastStatus = document.getElementById('forecastLoadMessage');
+  forecastStatus.textContent = forecastMessage;
+  forecastStatus.hidden = !forecastMessage;
+  const alertStatus = document.getElementById('alertForecastStatus');
+  if (state !== 'loading') {
+    alertStatus.hidden = state !== 'stale';
+    alertStatus.textContent = state === 'stale' ? status : '';
+  }
+}
+
+function resetWeatherDisplay() {
+  ['humidity', 'windSpeed', 'rainChance', 'uvIndex', 'sunrise', 'sunset', 'rainfallValue', 'windValue',
+    'cloudValue', 'stormValue', 'warningValue', 'alertCount', 'farmRainfall', 'farmSoil', 'farmEvapo'].forEach(function (id) {
+    setText(id, '—');
+  });
+  ['rainStat', 'stormStat', 'windStat', 'cloudStat', 'warningStat'].forEach(function (id) {
+    delete document.getElementById(id).dataset.level;
+  });
+  ['hourlyForecast', 'rainTimeline', 'dailyForecast', 'farmDecisions'].forEach(function (id) {
+    document.getElementById(id).replaceChildren();
+  });
+  setText('currentTemperature', '—°');
+  setText('currentCondition', 'Loading current weather…');
+  setText('feelsLike', '');
+  setText('currentIcon', '');
+  setText('today', '');
+  setText('airQuality', 'Loading…');
+  setText('rainOutlook', 'Waiting for hourly precipitation data.');
+  setText('farmSummary', 'Waiting for a forecast for this location.');
+  setText('farmUpdated', 'Waiting for forecast');
+  setText('liveAlerts', 'Waiting for forecast data to check alert thresholds.');
+  document.getElementById('alertForecastStatus').hidden = true;
+}
+
+async function fetchWeatherJson(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Weather request failed (' + response.status + ').');
+  return response.json();
+}
+
+async function loadWeather() {
+  const requestId = ++weatherRequestId;
+  const location = activeLocation;
+  const locationKey = weatherLocationKey(location);
+  const hasPreviousForecast = Boolean(weatherSnapshot && weatherSnapshotLocation === locationKey);
+  weatherRequestController?.abort();
+  const controller = new AbortController();
+  weatherRequestController = controller;
+  const timeout = window.setTimeout(function () { controller.abort(); }, 12000);
+  updateLocationLabels();
+  if (!hasPreviousForecast) {
+    weatherSnapshot = null;
+    weatherSnapshotLocation = '';
+    resetWeatherDisplay();
+  }
+  setWeatherState('loading', hasPreviousForecast ? 'Refreshing the displayed forecast…' : 'Getting weather for this location…',
+    hasPreviousForecast ? '' : 'Loading your five-day forecast…');
+
+  const coordinates = {
+    latitude: String(location.latitude),
+    longitude: String(location.longitude)
+  };
+  const forecastQuery = new URLSearchParams(Object.assign({}, coordinates, {
+    timezone: 'auto',
+    forecast_days: '5',
+    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,cloud_cover',
+    hourly: 'temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,soil_temperature_0cm,soil_moisture_0_to_1cm,evapotranspiration',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset,uv_index_max'
+  }));
+  const airQuery = new URLSearchParams(Object.assign({}, coordinates, { current: 'us_aqi' }));
+
+  const airRequest = fetchWeatherJson('https://air-quality-api.open-meteo.com/v1/air-quality?' + airQuery, controller.signal)
+    .then(function (value) { return { status: 'fulfilled', value: value }; },
+      function () { return { status: 'rejected' }; });
+  try {
+    const data = await fetchWeatherJson('https://api.open-meteo.com/v1/forecast?' + forecastQuery, controller.signal);
+    if (requestId !== weatherRequestId) return;
+    if (!data.current?.time || !data.hourly?.time?.length || !data.daily?.time?.length) {
+      throw new Error('Weather response is missing forecast data.');
+    }
+    renderWeather(data);
+    weatherSnapshot = data;
+    weatherSnapshotLocation = locationKey;
+    setWeatherState('ready', 'Conditions as of ' + formatTime(data.current.time) + ' local time');
+    const air = await airRequest;
+    if (requestId === weatherRequestId) renderAirQuality(air);
+  } catch (error) {
+    if (requestId !== weatherRequestId) return;
+    console.error(error);
+    controller.abort();
+    if (hasPreviousForecast) {
+      const previous = weatherSnapshot.current.time;
+      const lastUpdate = formatForecastDate(previous, { day: 'numeric', month: 'short' }) + ' at ' + formatTime(previous);
+      setWeatherState('stale', 'Refresh failed. Showing the last forecast for this location from ' + lastUpdate + ' local time.');
+      setText('farmUpdated', 'Last forecast · ' + lastUpdate);
+    } else {
+      resetWeatherDisplay();
+      setText('currentCondition', 'Weather unavailable');
+      setText('airQuality', 'Unavailable');
+      setText('rainOutlook', 'Hourly precipitation data is unavailable.');
+      setText('farmSummary', 'Forecast unavailable. Check conditions in the field before deciding on farm work.');
+      setText('farmUpdated', 'Weather unavailable');
+      setText('liveAlerts', 'Forecast data is unavailable. Check your local weather service for warnings.');
+      setWeatherState('unavailable', 'Check your connection and select Refresh weather.', 'The five-day outlook is currently unavailable.');
+    }
+  } finally {
+    window.clearTimeout(timeout);
+    if (requestId === weatherRequestId) weatherRequestController = null;
+  }
+}
+
+async function searchCity() {
+  const query = document.getElementById('citySearch').value.trim();
+  if (!query) {
+    setText('locationStatus', 'Enter a city name to update the forecast.');
+    return;
+  }
+  setText('locationStatus', 'Finding ' + query + '…');
+  try {
+    const parameters = new URLSearchParams({ name: query, count: '1', language: 'en', format: 'json' });
+    const response = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + parameters);
+    if (!response.ok) throw new Error('Location search failed.');
+    const data = await response.json();
+    const match = data.results && data.results[0];
+    if (!match) {
+      setText('locationStatus', 'No matching city was found. Try a more specific search.');
+      return;
+    }
+    setActiveLocation({
+      name: match.name + (match.country ? ', ' + match.country : ''),
+      latitude: match.latitude,
+      longitude: match.longitude,
+      countryCode: match.country_code ? match.country_code.toUpperCase() : ''
+    });
+  } catch (error) {
+    console.error(error);
+    setText('locationStatus', 'City search is unavailable. Check your internet connection and try again.');
+  }
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    setText('locationStatus', 'Location access is not supported in this browser. Search for a city instead.');
+    return;
+  }
+  setText('locationStatus', 'Requesting your location…');
+  navigator.geolocation.getCurrentPosition(async function (position) {
+    const place = await resolvePlaceDetails(position.coords.latitude, position.coords.longitude);
+    setActiveLocation({
+      name: place.name,
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      countryCode: place.countryCode
+    });
+  }, function () {
+    setText('locationStatus', 'Location was not shared. Search for a city instead.');
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+}
+
+function setActiveLocation(location) {
+  activeLocation = location;
+  saveLocation();
+  updateLocationLabels();
+  document.getElementById('citySearch').value = '';
+  setText('locationStatus', 'Selected ' + location.name + '.');
+  loadWeather();
+  if (radarMap) {
+    radarMap.setView([activeLocation.latitude, activeLocation.longitude], 6);
+    updateMapLocationMarker();
+    loadRadarFrames();
+  }
+  if (shelterSearchComplete) findNearbyShelters();
+}
+
+async function resolvePlaceDetails(latitude, longitude) {
+  try {
+    const parameters = new URLSearchParams({
+      lat: String(latitude),
+      lon: String(longitude),
+      format: 'jsonv2',
+      addressdetails: '1',
+      zoom: '14'
+    });
+    const response = await fetch('https://nominatim.openstreetmap.org/reverse?' + parameters, {
+      headers: { Accept: 'application/json', 'Accept-Language': 'en' }
+    });
+    if (!response.ok) throw new Error('Reverse geocode failed.');
+    const data = await response.json();
+    const address = data.address;
+    if (address) {
+      const locality = address.neighbourhood || address.suburb || address.village || address.town || address.city_district || address.city || address.county;
+      const city = address.city || address.town || address.municipality || address.county || address.state_district;
+      const name = locality && city && locality.toLowerCase() !== city.toLowerCase()
+        ? locality + ', ' + city
+        : locality || city || address.state;
+      if (!name) throw new Error('Reverse geocode returned no place name.');
+      return {
+        name: name,
+        countryCode: address.country_code ? address.country_code.toUpperCase() : ''
+      };
+    }
+  } catch (error) {
+    console.warn('Could not resolve the clicked map location.', error);
+  }
+  return {
+    name: 'Location near ' + latitude.toFixed(3) + '°, ' + longitude.toFixed(3) + '°',
+    countryCode: ''
+  };
+}
+
+async function handleMapClick(event) {
+  const latitude = Number(event.latlng.lat);
+  const longitude = Number(event.latlng.lng);
+  const place = await resolvePlaceDetails(latitude, longitude);
+  setActiveLocation({
+    name: place.name,
+    latitude: latitude,
+    longitude: longitude,
+    countryCode: place.countryCode
+  });
+}
+
+function distanceBetween(latitudeA, longitudeA, latitudeB, longitudeB) {
+  const radians = Math.PI / 180;
+  const latitudeDelta = (latitudeB - latitudeA) * radians;
+  const longitudeDelta = (longitudeB - longitudeA) * radians;
+  const value = Math.sin(latitudeDelta / 2) * Math.sin(latitudeDelta / 2) +
+    Math.cos(latitudeA * radians) * Math.cos(latitudeB * radians) *
+    Math.sin(longitudeDelta / 2) * Math.sin(longitudeDelta / 2);
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+
+function shelterType(tags) {
+  if (tags.emergency === 'shelter' || tags.amenity === 'shelter' || tags.social_facility === 'shelter') return 'Mapped shelter';
+  if (tags.emergency === 'assembly_point') return 'Emergency assembly point';
+  if (tags.emergency === 'evacuation_point') return 'Evacuation point';
+  if (tags.tourism === 'camp_site') return 'Campsite · not necessarily an emergency shelter';
+  return 'Mapped emergency place';
+}
+
+function renderShelterResults(places) {
+  const results = document.getElementById('shelterResults');
+  results.replaceChildren();
+
+  places.forEach(function (place) {
+    const row = document.createElement('div');
+    row.className = 'shelter-result';
+    const details = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = place.tags.name || shelterType(place.tags);
+    const meta = document.createElement('small');
+    meta.textContent = shelterType(place.tags) + ' · ' + (place.distance < 1 ? Math.round(place.distance * 1000) + ' m' : place.distance.toFixed(1) + ' km');
+    details.appendChild(name);
+    details.appendChild(meta);
+
+    const directions = document.createElement('a');
+    directions.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(place.latitude + ',' + place.longitude);
+    directions.target = '_blank';
+    directions.rel = 'noopener';
+    directions.textContent = 'Directions ↗';
+    row.appendChild(details);
+    row.appendChild(directions);
+    results.appendChild(row);
+  });
+}
+
+async function findNearbyShelters() {
+  const status = document.getElementById('shelterStatus');
+  const radius = Number(document.getElementById('shelterRadius').value) || 10000;
+  const requestId = ++shelterRequestId;
+  const latitude = Number(activeLocation.latitude);
+  const longitude = Number(activeLocation.longitude);
+  const radiusLabel = (radius / 1000) + ' km';
+  const query = '[out:json][timeout:25];(nwr["emergency"~"^(shelter|assembly_point|evacuation_point)$"](around:' + radius + ',' + latitude + ',' + longitude + ');nwr["amenity"="shelter"](around:' + radius + ',' + latitude + ',' + longitude + ');nwr["amenity"="social_facility"]["social_facility"="shelter"](around:' + radius + ',' + latitude + ',' + longitude + ');nwr["tourism"="camp_site"](around:' + radius + ',' + latitude + ',' + longitude + '););out center tags;';
+  if (!window.L) {
+    status.textContent = 'The map library is unavailable. Use the map search link below to look for nearby places.';
+    showShelterMapFallback(latitude, longitude);
+    return;
+  }
+  if (!radarMap) initialiseRadar();
+  const controller = new AbortController();
+  const timeout = window.setTimeout(function () { controller.abort(); }, 12000);
+
+  status.textContent = 'Searching mapped shelters and camps within ' + radiusLabel + ' of ' + activeLocation.name + '…';
+  showShelterMapFallback(latitude, longitude);
+  document.getElementById('shelterResults').replaceChildren();
+  if (shelterLayer) shelterLayer.clearLayers();
+  document.getElementById('findShelters').disabled = true;
+
+  try {
+    const endpoints = [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter'
+    ];
+    let data = null;
+    let lastError = null;
+    for (let endpointIndex = 0; endpointIndex < endpoints.length; endpointIndex += 1) {
+      try {
+        const response = await fetch(endpoints[endpointIndex] + '?data=' + encodeURIComponent(query), { signal: controller.signal });
+        if (!response.ok) throw new Error('Map data endpoint returned ' + response.status + '.');
+        data = await response.json();
+        break;
+      } catch (endpointError) {
+        lastError = endpointError;
+        if (endpointError.name === 'AbortError') throw endpointError;
+      }
+    }
+    if (!data) throw lastError || new Error('No map data endpoint responded.');
+    if (requestId !== shelterRequestId) return;
+
+    const unique = {};
+    (data.elements || []).forEach(function (element) {
+      const point = element.center || element;
+      if (point.lat == null || point.lon == null) return;
+      const id = element.type + '/' + element.id;
+      if (unique[id]) return;
+      const tags = element.tags || {};
+      unique[id] = {
+        latitude: Number(point.lat), longitude: Number(point.lon), tags: tags,
+        distance: distanceBetween(latitude, longitude, Number(point.lat), Number(point.lon))
+      };
+    });
+
+    const places = Object.keys(unique).map(function (id) { return unique[id]; })
+      .filter(function (place) { return place.distance <= radius / 1000; })
+      .sort(function (first, second) { return first.distance - second.distance; });
+
+    if (shelterLayer) shelterLayer.clearLayers();
+    else shelterLayer = L.layerGroup().addTo(radarMap);
+
+    places.forEach(function (place) {
+      const marker = L.circleMarker([place.latitude, place.longitude], {
+        radius: 8, color: '#113c2c', weight: 2, fillColor: '#f0b653', fillOpacity: 0.95
+      }).addTo(shelterLayer);
+      const popup = document.createElement('div');
+      const popupName = document.createElement('strong');
+      popupName.textContent = place.tags.name || shelterType(place.tags);
+      const popupType = document.createElement('div');
+      popupType.textContent = shelterType(place.tags) + ' · ' + (place.distance < 1 ? Math.round(place.distance * 1000) + ' m away' : place.distance.toFixed(1) + ' km away');
+      popup.appendChild(popupName);
+      popup.appendChild(popupType);
+      marker.bindPopup(popup);
+    });
+
+    renderShelterResults(places.slice(0, 10));
+    shelterSearchComplete = true;
+    status.textContent = places.length
+      ? 'Found ' + places.length + ' mapped place' + (places.length === 1 ? '' : 's') + ' within ' + radiusLabel + '. Gold markers show mapped results; confirm each place is open and suitable before going.'
+      : 'No matching places are mapped within ' + radiusLabel + '. This does not confirm that no shelter exists nearby; check with local authorities.';
+  } catch (error) {
+    if (requestId !== shelterRequestId) return;
+    console.warn('Nearby shelter search failed.', error);
+    status.textContent = error.name === 'AbortError'
+      ? 'The map search took too long. Try again when the connection is better.'
+      : 'Nearby map data is unavailable right now. Check your connection or try again later.';
+    showShelterMapFallback(latitude, longitude);
+  } finally {
+    window.clearTimeout(timeout);
+    if (requestId === shelterRequestId) document.getElementById('findShelters').disabled = false;
+  }
+}
+
+function showShelterMapFallback(latitude, longitude) {
+  const fallback = document.getElementById('shelterFallback');
+  const link = document.createElement('a');
+  link.href = 'https://www.google.com/maps/search/' + encodeURIComponent('emergency shelter OR evacuation center OR camp') + '/@' + latitude + ',' + longitude + ',13z';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Also search nearby places in Google Maps ↗';
+  fallback.replaceChildren(link);
+  fallback.hidden = false;
+}
+
+function initialiseRadar() {
+  const radarStatus = document.getElementById('radarStatus');
+  if (!window.L) {
+    radarStatus.textContent = 'The map library could not be loaded. Check your connection and reload the page.';
+    return;
+  }
+  if (!radarMap) {
+    radarMap = L.map('radarMap', { maxZoom: 7 }).setView(
+      [activeLocation.latitude, activeLocation.longitude], 6
+    );
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 7,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(radarMap);
+    radarMap.on('click', function (event) {
+      handleMapClick(event);
+    });
+  }
+  radarMap.setView([activeLocation.latitude, activeLocation.longitude], 6);
+  updateMapLocationMarker();
+  loadRadarFrames();
+}
+
+async function loadRadarFrames() {
+  if (!radarMap) return;
+  setText('radarStatus', 'Loading the latest radar frame…');
+  try {
+    const response = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+    if (!response.ok) throw new Error('Radar request failed.');
+    const data = await response.json();
+    radarHost = data.host;
+    radarFrames = data.radar && data.radar.past ? data.radar.past : [];
+    if (!radarHost || !radarFrames.length) throw new Error('No radar frames available.');
+    setRadarFrame(radarFrames.length - 1);
+  } catch (error) {
+    console.error(error);
+    setText('radarStatus', 'Live radar is unavailable. Check your connection or try again shortly.');
+  }
+}
+
+function setRadarFrame(index) {
+  if (!radarMap || !radarFrames[index]) return;
+  radarFrameIndex = index;
+  if (radarLayer) radarMap.removeLayer(radarLayer);
+  const frame = radarFrames[index];
+  const tileUrl = radarHost + frame.path + '/256/{z}/{x}/{y}/2/1_1.png';
+  radarLayer = L.tileLayer(tileUrl, { opacity: 0.68, maxZoom: 7, zIndex: 5 }).addTo(radarMap);
+  const observedAt = new Date(frame.time * 1000).toLocaleString('en-IN', {
+    hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short'
+  });
+  setText('radarStatus', 'Observed radar frame: ' + observedAt + '.');
+}
+
+function playRadar() {
+  if (!radarFrames.length) {
+    initialiseRadar();
+    return;
+  }
+  window.clearInterval(radarPlayback);
+  radarFrameIndex = 0;
+  setRadarFrame(radarFrameIndex);
+  radarPlayback = window.setInterval(function () {
+    radarFrameIndex += 1;
+    if (radarFrameIndex >= radarFrames.length) {
+      window.clearInterval(radarPlayback);
+      return;
+    }
+    setRadarFrame(radarFrameIndex);
+  }, 500);
+}
+
+async function enableNotifications() {
+  const notificationStatus = document.getElementById('notificationStatus');
+  if (!('Notification' in window)) {
+    notificationStatus.textContent = 'Browser notifications are not supported on this device.';
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') {
+    notificationStatus.textContent = 'Browser alerts are enabled while this page is open.';
+    if (weatherSnapshot && document.getElementById('currentWeather').dataset.weatherState === 'ready') {
+      const start = Math.max(0, weatherSnapshot.hourly.time.findIndex(function (time) {
+        return time >= weatherSnapshot.current.time;
+      }));
+      const maxRain = Math.max.apply(null, weatherSnapshot.hourly.precipitation_probability.slice(start, start + 6));
+      notifyForAlerts(buildAlerts(weatherSnapshot, maxRain));
+    }
+  } else {
+    notificationStatus.textContent = 'Notifications are blocked. Allow them in your browser settings to receive alerts.';
+  }
+}
+
+initialiseAuthentication();
+
+document.querySelectorAll('.nav-item').forEach(function (item) {
+  item.addEventListener('click', function () { showPage(item.dataset.page, item); });
+});
+document.getElementById('leafletScript').addEventListener('load', function () {
+  if (!radarMap && document.getElementById('radar').classList.contains('active')) initialiseRadar();
+});
+
+document.getElementById('searchCity').addEventListener('click', searchCity);
+document.getElementById('useMyLocation').addEventListener('click', useMyLocation);
+document.getElementById('openLiveMap').addEventListener('click', function () {
+  showPage('radar', document.getElementById('radarNav'));
+});
+document.getElementById('openForecastAlerts').addEventListener('click', function () { showPage('alerts'); });
+document.getElementById('openFarmDesk').addEventListener('click', function () { showPage('agriculture'); });
+document.getElementById('refreshWeather').addEventListener('click', function () {
+  if (this.getAttribute('aria-disabled') !== 'true') loadWeather();
+});
+document.getElementById('enableNotifications').addEventListener('click', enableNotifications);
+document.getElementById('playRadar').addEventListener('click', playRadar);
+document.getElementById('findShelters').addEventListener('click', findNearbyShelters);
+document.getElementById('findShelterFromAlert').addEventListener('click', openShelterMap);
+document.getElementById('citySearch').addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') searchCity();
+});
+document.getElementById('saveFarmProfile').addEventListener('click', saveFarmProfile);
+document.getElementById('crop').addEventListener('change', saveFarmProfile);
+document.getElementById('cropStage').addEventListener('change', saveFarmProfile);
+document.getElementById('addFarmTask').addEventListener('click', addFarmTask);
+document.getElementById('farmTaskInput').addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') addFarmTask();
+});
+document.getElementById('submitReport').addEventListener('click', submitReport);
+document.getElementById('saveUserProfile').addEventListener('click', saveUserProfile);
+document.getElementById('profileTextSize').addEventListener('change', function () {
+  document.body.dataset.textSize = this.value;
+});
+document.getElementById('changeForecastLocation').addEventListener('click', function () {
+  showPage('home', document.getElementById('homeNav'));
+  document.getElementById('citySearch').focus();
+});
+
+const installAppButtons = Array.from(document.querySelectorAll('[data-install-app]'));
+const installAppStatus = Array.from(document.querySelectorAll('[data-install-status]'));
+let deferredInstallPrompt = null;
+
+function isRunningAsInstalledApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function setInstallAppStatus(message) {
+  installAppStatus.forEach(function (status) {
+    status.textContent = message;
+  });
+}
+
+function updateInstallAppControls() {
+  const canInstall = Boolean(deferredInstallPrompt) && !isRunningAsInstalledApp();
+  installAppButtons.forEach(function (button) {
+    button.hidden = !canInstall;
+  });
+}
+
+async function installMAUSAM() {
+  if (isRunningAsInstalledApp()) {
+    setInstallAppStatus('MAUSAM is already installed on this device.');
+    return;
+  }
+
+  if (!deferredInstallPrompt) {
+    setInstallAppStatus('Use your browser menu and choose “Install app” or “Add to Home screen”.');
+    return;
+  }
+
+  const installPrompt = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  updateInstallAppControls();
+
+  try {
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    setInstallAppStatus(choice.outcome === 'accepted'
+      ? 'MAUSAM is being added to your device.'
+      : 'Installation was cancelled. You can install it later from this screen.');
+  } catch (error) {
+    console.warn('The install prompt could not be shown.', error);
+    setInstallAppStatus('The install window could not be opened. Use your browser menu to install the app.');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', function (event) {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  updateInstallAppControls();
+});
+
+window.addEventListener('appinstalled', function () {
+  deferredInstallPrompt = null;
+  updateInstallAppControls();
+  setInstallAppStatus('MAUSAM has been installed. You can now open it from your home screen or app list.');
+});
+
+window.addEventListener('hashchange', showPageFromAddress);
+installAppButtons.forEach(function (button) {
+  button.addEventListener('click', installMAUSAM);
+});
+updateInstallAppControls();
+showPageFromAddress();
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(function (error) {
+    console.warn('MAUSAM offline support could not be enabled.', error);
+  });
+}
+
+initialiseFarmWorkspace();
+document.addEventListener('DOMContentLoaded', initialiseCloudAuthentication, { once: true });
+window.addEventListener('online', function () {
+  refreshAppStatus();
+  syncLocalStateToCloud();
+});
+window.addEventListener('offline', refreshAppStatus);
+refreshAppStatus();
+updateLocationLabels();
+replaceSavedPlaceholderLocationName();
+loadWeather();
+window.setInterval(loadWeather, 30 * 60 * 1000);
+
+function askAI() {
+  const input = document.getElementById('question');
+  const chat = document.getElementById('chat');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const user = document.createElement('div');
+  user.className = 'message';
+  user.textContent = 'You: ' + question;
+  chat.appendChild(user);
+
+  const answer = document.createElement('div');
+  answer.className = 'message';
+  const q = question.toLowerCase();
+  if (q.includes('rain')) {
+    answer.textContent = 'Live forecast for ' + activeLocation.name + ': ' + document.getElementById('rainChance').textContent + ' maximum rain chance in the next six hours. Check official local advisories before travel.';
+  } else if (q.includes('farmer') || q.includes('crop')) {
+    answer.textContent = 'Select your crop in Agri Assist, then use the live rain chance and local agricultural guidance before planning field work.';
+  } else if (q.includes('temperature') || q.includes('hot')) {
+    answer.textContent = 'The current live temperature for ' + activeLocation.name + ' is ' + document.getElementById('currentTemperature').textContent + '. Follow local heat advisories when conditions are severe.';
+  } else {
+    answer.textContent = 'I can help interpret the live forecast, rainfall, farming conditions, and weather safety. Official warnings should always come from local authorities.';
+  }
+  chat.appendChild(answer);
+  input.value = '';
+  chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>

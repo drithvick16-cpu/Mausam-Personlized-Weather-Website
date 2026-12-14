@@ -1,0 +1,56 @@
+/* Entry screen shares the dashboard's paper and evergreen palette. */
+.auth-screen {
+  grid-template-columns: minmax(0, 1.12fr) minmax(365px, 1fr);
+  background: #f5f3e9;
+}
+
+.auth-showcase {
+  background: linear-gradient(180deg, #102c2680, #102c2626 37%, #0b241ceb 94%),
+    #153a30 url("./icons/mausam-landscape.jpg") center / cover no-repeat;
+  padding: clamp(28px, 5vw, 70px);
+}
+
+.auth-showcase::before, .auth-showcase::after { content: none; }
+.auth-logo { text-decoration: none; }
+.auth-logo img { border-radius: 10px; }
+.auth-copy { margin: auto 0 0; padding: 3.5rem 0 .5rem; }
+.auth-copy .eyebrow { color: #dcea9a; }
+.auth-copy h1, #authTitle {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+.auth-copy h1 { font-size: clamp(3rem, 6vw, 6.3rem); line-height: .98; }
+.auth-copy p { color: #f3f6eb; max-width: 34ch; }
+
+.auth-card-wrap {
+  padding: clamp(24px, 4vw, 60px);
+  background: #f5f3e9;
+  color: #17362d;
+}
+.auth-card { width: min(100%, 410px); }
+#authTitle { color: #17362d; font-size: clamp(2.3rem, 4vw, 3.45rem); line-height: 1.05; }
+.auth-card > p { margin: .8rem 0 1.5rem; color: #496357; font-size: 1rem; }
+.auth-card button, .auth-card summary { font-size: .9rem; }
+.auth-card label { color: #344e41; font-size: .875rem; }
+.auth-card label span { font-weight: 500; }
+.auth-card input { font-size: 1rem; }
+.auth-card .auth-primary { background: #dcea9a; color: #17362d; border: 1px solid #c3d47d; }
+.auth-card .auth-primary:hover { background: #cfdf8a; }
+.auth-divider { color: #526759; font-size: .8rem; margin: 1.5rem 0 .85rem; }
+.auth-divider::before, .auth-divider::after { background: #d1d7c9; }
+.google-sign-in-slot { min-height: 44px; }
+.google-sign-in-slot[hidden], [data-install-app][hidden], .email-option[hidden] { display: none; }
+.auth-card .auth-status, .auth-card .install-app-status { min-height: 0; margin: .55rem 0 .75rem; color: #526759; font-size: .875rem; text-align: left; }
+.auth-card .auth-status:empty, .auth-card .install-app-status:empty { display: none; }
+.email-option { border-top: 1px solid #d1d7c9; border-bottom: 1px solid #d1d7c9; }
+.email-option summary { color: #17362d; cursor: pointer; font-weight: 800; padding: .9rem .1rem; }
+.email-option form { padding: .35rem 0 1rem; }
+.auth-card .auth-privacy { margin-top: 1.25rem; font-size: .8125rem; line-height: 1.55; text-align: left; }
+.auth-screen :focus-visible { outline: 2px solid #387558; outline-offset: 3px; }
+.auth-showcase :focus-visible { outline-color: #dcea9a; }
+
+@media (max-width: 760px) {
+  .auth-card-wrap { min-height: 100dvh; padding: 2rem 1.25rem; }
+  .auth-card .mobile-auth-logo { margin-bottom: 2rem; color: #17362d; }
+}
